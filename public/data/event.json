@@ -12,17 +12,17 @@
   "themePreset": "devfest",
   "chapter": {
     "name": "GDG Cloud Thessaloniki",
-    "logoUrl": "./assets/logo.svg",
+    "logoUrl": "./assets/2026-devfest.png",
     "description": "GDG Cloud Thessaloniki is an open community of developers, cloud architects, and tech enthusiasts in Northern Greece exploring Google Cloud, AI, and modern software engineering.",
     "socials": {
       "website": "https://gdg.community.dev/gdg-cloud-thessaloniki/",
       "linkedin": "https://www.linkedin.com/company/gdg-cloud-thessaloniki/",
-      "instagram": "https://www.instagram.com/gdgcloudthessaloniki/",
+      "instagram": "https://www.instagram.com/gdg_cloud_thessaloniki",
       "github": "https://github.com/gdg-cloud-thessaloniki"
     }
   },
   "info": {
-    "description": "DevFest 2026 by GDG Cloud Thessaloniki brings together developers, cloud architects, AI engineers, and students for a full day of talks, hands-on labs, and community networking at OK!Thess.",
+    "description": "Calling all infrastructure ninjas, terminal dwellers, code craftspeople, and production heroes who never push directly to main on a Friday! GDG Cloud Thessaloniki DevFest 2026 brings together builders, cloud-native engineers, AI practitioners, and web architects at OK!Thess for raw technical deep dives, production war stories, and hallway-track networking.",
     "venueName": "OK!Thess Innovation Hub",
     "venueAddress": "Komotinis 2, Thessaloniki 546 55, Greece",
     "mapsUrl": "https://maps.google.com/?q=OK!Thess+Komotinis+2+Thessaloniki",
@@ -33,45 +33,25 @@
     "codeOfConduct": "GDG Cloud Thessaloniki is dedicated to providing a harassment-free, welcoming, and inclusive conference experience for everyone regardless of gender, identity, background, or experience level. Be respectful, collaborative, and kind to fellow attendees, speakers, and staff.",
     "organizers": [
       {
-        "name": "Dimitris Alexiou",
-        "role": "GDG Cloud Lead",
-        "handle": "@dalexiou"
+        "name": "Efstathios Iosifidis",
+        "role": "GDG Organizer Ninja",
+        "handle": "@eiosifidis",
+        "linkedin": "https://www.linkedin.com/in/eiosifidis/"
       },
       {
-        "name": "Eleni Papadopoulou",
-        "role": "Program & Speakers Lead",
-        "handle": "@epapadopoulou"
-      },
-      {
-        "name": "Nikos Georgiou",
-        "role": "Workshops & Infra Lead",
-        "handle": "@ngeorgiou"
-      },
-      {
-        "name": "Maria Konstantinou",
-        "role": "Community & Sponsors Lead",
-        "handle": "@mkonstantinou"
+        "name": "Katia Tsironi",
+        "role": "GDG Organizer",
+        "handle": "@katia-tsironi",
+        "linkedin": "https://www.linkedin.com/in/katia-tsironi/"
       }
     ]
   },
   "rooms": [
     {
       "id": "main",
-      "name": "Track@DevFest (Main)",
-      "shortCode": "HALL A",
+      "name": "Track@DevFest",
+      "shortCode": "MAIN",
       "colorToken": "main"
-    },
-    {
-      "id": "workshop1",
-      "name": "Workshops Room 1",
-      "shortCode": "LAB 01",
-      "colorToken": "workshop"
-    },
-    {
-      "id": "workshop2",
-      "name": "Workshops Room 2",
-      "shortCode": "LAB 02",
-      "colorToken": "break"
     }
   ],
   "sessions": [
@@ -81,132 +61,135 @@
       "startTime": "10:00",
       "endTime": "10:30",
       "durationMinutes": 30,
-      "title": "Doors Opening, Badge Pickup & Espresso",
+      "title": "Doors Opening & Registration",
       "type": "break",
       "speakers": [],
-      "abstract": "Arrive at OK!Thess, grab your DevFest 2026 badge and swag kit, connect to the venue Wi-Fi, and enjoy morning espresso with the GDG Cloud Thessaloniki community.",
-      "tags": ["Check-in", "Coffee", "Atrium"]
+      "abstract": "Welcome Coffee & Morning Networking with the GDG Cloud Thessaloniki Team at OK!Thess.",
+      "tags": [
+        "Registration",
+        "Coffee",
+        "Networking"
+      ]
     },
     {
       "id": "s-keynote",
       "roomId": "main",
       "startTime": "10:30",
-      "endTime": "11:15",
-      "durationMinutes": 45,
-      "title": "Opening Keynote: Building the Open AI & Cloud Future",
+      "endTime": "10:45",
+      "durationMinutes": 15,
+      "title": "Welcome Keynote",
       "type": "keynote",
       "speakers": [
         {
-          "name": "Dimitris Alexiou",
-          "role": "GDG Cloud Lead",
+          "name": "Efstathios Iosifidis",
+          "role": "GDG Organizer Ninja",
           "company": "GDG Cloud Thessaloniki",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/dimitris-alexiou.jpg",
-          "bio": "Dimitris leads GDG Cloud Thessaloniki and works as a Principal Cloud Architect helping European engineering teams adopt Kubernetes, serverless runtimes, and production generative AI.",
+          "avatarUrl": "./assets/speakers/stathis.png",
+          "bio": "GDG Organize at GDG Cloud Thessaloniki.",
           "socials": {
-            "github": "https://github.com/gdg-cloud-thessaloniki",
-            "linkedin": "https://linkedin.com"
+            "linkedin": "https://www.linkedin.com/in/eiosifidis/"
+          }
+        },
+        {
+          "name": "Katia Tsironi",
+          "role": "GDG Organizer",
+          "company": "GDG Cloud Thessaloniki",
+          "avatarUrl": "./assets/speakers/katia.png",
+          "bio": "GDG Organizer at GDG Cloud Thessaloniki.",
+          "socials": {
+            "linkedin": "https://www.linkedin.com/in/katia-tsironi/"
           }
         }
       ],
-      "abstract": "Kick off DevFest 2026! We explore how open-weights models, Gemini agentic workflows, and serverless Cloud Run architectures are reshaping software engineering in Northern Greece and beyond.\n\nYou will leave with a clear mental model of what changed in 2026 across Google Cloud, open AI tooling, and developer productivity.",
-      "tags": ["Keynote", "Cloud", "AI"]
+      "abstract": "Opening remarks by the GDG Cloud Thessaloniki Team to kick off DevFest 2026 at OK!Thess.",
+      "tags": [
+        "Keynote",
+        "Opening"
+      ]
     },
     {
-      "id": "s-gemini-agents",
+      "id": "s-haim-michael",
       "roomId": "main",
-      "startTime": "11:20",
-      "endTime": "12:05",
+      "startTime": "10:45",
+      "endTime": "11:30",
       "durationMinutes": 45,
-      "title": "Agentic Workflows with Gemini & Google ADK",
+      "title": "Self-Learning Software Developers: Thriving in an AI-Accelerated World",
       "type": "talk",
       "speakers": [
         {
-          "name": "Eleni Papadopoulou",
-          "role": "GDE AI & Cloud",
-          "company": "Aegean AI Labs",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/eleni-papadopoulou.jpg",
-          "bio": "Eleni is a Google Developer Expert in AI & Cloud and co-founder of Aegean AI Labs. She specializes in multi-agent orchestration, evaluation pipelines, and reliable LLM tooling.",
+          "name": "Haim Michael",
+          "role": "Founder & CEO",
+          "company": "Zindell Technologies",
+          "avatarUrl": "./assets/speakers/2026-devfest/haim.png",
+          "bio": "Haim Michael is the Founder and CEO of Zindell Technologies, a company focused on advancing software development in the AI era. With more than 20 years of hands-on experience, he operates at the intersection of software engineering, architecture, and artificial intelligence, helping organizations rethink how modern systems are designed and built. Haim has led initiatives across enterprise environments, academia, and global developer communities, bringing a pragmatic yet forward-looking approach to technology adoption. His work emphasizes structured, specification-driven development as a foundation for building reliable, scalable, and AI-integrated systems. Alongside his executive role, Haim has delivered training and strategic guidance to leading technology companies and lectured at top academic institutions, including Bar-Ilan University, HIT, Ben-Gurion University, and Reichman University. He is recognized for staying at the forefront of software development practices, continuously translating emerging capabilities, particularly in AI, into actionable engineering and business value.",
           "socials": {
-            "github": "https://github.com",
-            "x": "https://x.com",
-            "website": "https://developers.google.com"
+            "linkedin": "https://www.linkedin.com/in/lifemichael/",
+            "instagram": "https://instagram.com/lifemichael"
           }
         }
       ],
-      "abstract": "Move beyond single-turn prompts. Learn how to design multi-step tool-calling agents with structured outputs, human-in-the-loop checkpoints, and production observability on Vertex AI.\n\nWe will walk through real failure modes, retry policies, and cost-latency trade-offs in agentic systems.",
-      "tags": ["Gemini", "Agents", "Vertex AI"]
+      "abstract": "The pace of change in software development has outpaced traditional learning models. Frameworks, languages, cloud platforms, and AI-powered tools evolve rapidly, while technologies such as Gemini increasingly help developers generate code, tests, and architectural solutions. In this environment, the most valuable skill is no longer mastering a particular technology but mastering the ability to learn continuously, efficiently, and independently.\n\nThis talk presents a practical framework for becoming a self-learning software developer in an AI-accelerated world. We will explore how developers can prioritize what to learn, distinguish between knowledge that requires deep understanding and knowledge that can be acquired on demand, and use AI as a learning accelerator rather than a substitute for critical thinking. Throughout the session, we will share practical examples showing how developers can quickly learn and adopt Google technologies, including Gemini, Google AI Studio, Google Antigravity, Firebase, Android development, and Google Cloud.\n\nWe will also examine the risks of cognitive offloading and overreliance on AI-generated solutions, discussing how to preserve independent problem-solving skills, develop transferable mental models, and establish effective learning feedback loops.",
+      "tags": [
+        "AI",
+        "Career",
+        "Learning"
+      ]
     },
     {
-      "id": "w-gemma-local",
-      "roomId": "workshop1",
-      "startTime": "11:20",
-      "endTime": "12:50",
-      "durationMinutes": 90,
-      "title": "Hands-On: Fine-Tuning Gemma 3 Locally with LoRA",
-      "type": "workshop",
+      "id": "s-fabian-krumbholz",
+      "roomId": "main",
+      "startTime": "11:30",
+      "endTime": "12:15",
+      "durationMinutes": 45,
+      "title": "Modern Web Development with AI: The Latest Google Tools in Practice",
+      "type": "talk",
       "speakers": [
         {
-          "name": "Maria Konstantinou",
-          "role": "ML Engineer",
-          "company": "Thessaloniki ML Collective",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/maria-konstantinou.jpg",
-          "bio": "Maria is a Machine Learning Engineer focused on parameter-efficient fine-tuning, model quantization, and running open-weights models on consumer hardware.",
+          "name": "Fabian Krumbholz",
+          "role": "Web Performance Principal & Google Developer Expert",
+          "company": "Speed Kit",
+          "avatarUrl": "./assets/speakers/2026-devfest/fabian.jpg",
+          "bio": "Fabian has spent 25 years building fast, accessible websites – and now shows developers how to get that same quality out of AI tools. He has optimised web technologies from the moment they shipped, always obsessing over one thing: how fast a page feels to the person actually using it. At Speed Kit he creates AI agents that automate web performance testing — production systems, not weekend prototypes — going deep on the tools that survive that standard instead of skimming fifty. A Google Developer Expert for Web, Fabian has given 15+ DevFest talks across Europe and North Africa in the last two years.",
           "socials": {
-            "github": "https://github.com",
-            "linkedin": "https://linkedin.com"
+            "linkedin": "https://www.linkedin.com/in/fabian-krumbholz/",
+            "x": "https://twitter.com/fabkru"
           }
         }
       ],
-      "abstract": "Bring your laptop! In this 90-minute lab we prepare a domain-specific dataset, run QLoRA fine-tuning on Gemma 3, evaluate outputs, and export quantized weights for local inference.",
-      "tags": ["Gemma", "Fine-Tuning", "Workshop"]
+      "abstract": "The way we build for the web just changed: AI no longer only autocompletes code — it builds a real page, runs it in the browser, tests it, and fixes its own mistakes. This talk walks through that shift with the tools that make it work today: Antigravity, Chrome’s built-in on-device AI, Modern Web Guidance, and Chrome DevTools for agents.\n\nNobody needs a laptop and nobody needs to have used an AI tool before. The point is to leave knowing what the toolchain is, what each part of it is good for, and how the pieces fit into a workflow you can start on Monday.\n\nThe honest half matters as much as the demo: these tools will produce an excellent page or a shockingly bad one, and the difference is knowing what good looks like. So the talk covers the checks too — the ones that keep a generated page accessible, fast and working in every browser — and what did not work, from hundreds of hours of building with them.",
+      "tags": [
+        "Web",
+        "AI",
+        "Chrome"
+      ]
     },
     {
-      "id": "w-flutter-impeller",
-      "roomId": "workshop2",
-      "startTime": "11:20",
-      "endTime": "12:50",
-      "durationMinutes": 90,
-      "title": "Flutter & Impeller: 120fps Cross-Platform UI",
-      "type": "workshop",
-      "speakers": [
-        {
-          "name": "Sofia Karagianni",
-          "role": "Senior Mobile Engineer",
-          "company": "Skyline Apps",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/sofia-karagianni.jpg",
-          "bio": "Sofia has been building cross-platform mobile apps since Flutter 1.0, focusing on custom shaders, animations, and buttery-smooth 120fps rendering.",
-          "socials": {
-            "github": "https://github.com",
-            "x": "https://x.com"
-          }
-        }
-      ],
-      "abstract": "Deep dive into Flutter's Impeller rendering engine, custom fragment shaders, adaptive Material layouts, and profiling frame budgets on real mobile devices.",
-      "tags": ["Flutter", "Mobile", "Workshop"]
-    },
-    {
-      "id": "s-k8s-zero-downtime",
+      "id": "s-medhat-dawoud",
       "roomId": "main",
       "startTime": "12:15",
       "endTime": "13:00",
       "durationMinutes": 45,
-      "title": "Zero-Downtime Kubernetes & GKE Autopilot Patterns",
+      "title": "Ghost Pages: The Navigations Core Web Vitals Couldn’t See",
       "type": "talk",
       "speakers": [
         {
-          "name": "Nikos Georgiou",
-          "role": "Staff Platform Engineer",
-          "company": "CloudScale EU",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/nikos-georgiou.jpg",
-          "bio": "Nikos designs high-availability Kubernetes platforms across multi-region Google Cloud clusters and contributes to CNCF observability tooling.",
+          "name": "Medhat Dawoud",
+          "role": "Senior Software Engineer & GDE in Web Performance",
+          "company": "Miro",
+          "avatarUrl": "./assets/speakers/2026-devfest/medhat.png",
+          "bio": "Medhat is a Senior Software Engineer at Miro and a GDE in Web Performance with extended experience in several web technologies. Through his writings on his blog, online video courses, and talks he likes to share learnings, tips to write cleaner/reusable code, and useful DevTools, speaking about web performance and how to ship a fast and accessible web application to everyone.",
           "socials": {
-            "github": "https://github.com",
-            "linkedin": "https://linkedin.com"
+            "linkedin": "https://www.linkedin.com/in/medhatdawoud/",
+            "x": "https://www.twitter.com/Med7atDawoud"
           }
         }
       ],
-      "abstract": "From graceful SIGTERM handling and PodDisruptionBudgets to progressive Gateway API traffic splitting—practical patterns to ship 50 times a day without dropping a single request.",
-      "tags": ["Kubernetes", "GKE", "DevOps"]
+      "abstract": "Since Core Web Vitals launched, every in-app navigation in a single-page app has been a ghost page: users saw it, but the metrics didn’t. Only the cold landing load counted for LCP, and every layout shift and slow interaction from the whole session was blamed on the first URL. In 2026 that changed: Chrome 151 shipped the Soft Navigations API, CrUX now publishes experimental metrics that include in-app navigations, and Google aims to fold them into Core Web Vitals in May 2027.\n\nFor SPA-heavy sites, good LCP on Android jumps from 26% to 87%, but the story isn’t that simple. SPAs aren’t faster; they’re finally credited for the warm follow-up clicks that multi-page sites always got credit for. INP still trails, because heavy JavaScript during route transitions hasn’t gone anywhere. And a prerendered “hard” navigation can beat a soft one.\n\nIn this talk we’ll look at how the browser decides a click is a navigation, what happens to LCP, INP, CLS and TTFB for each view, and the in-between cases where the line blurs: bfcache, prerendering, view transitions and the Navigation API. You’ll leave knowing how to read your new numbers, how to measure them with web-vitals, and what to fix before Search Console switches over.",
+      "tags": [
+        "Web Performance",
+        "Core Web Vitals",
+        "Chrome"
+      ]
     },
     {
       "id": "s-lunch-break",
@@ -214,257 +197,230 @@
       "startTime": "13:00",
       "endTime": "14:00",
       "durationMinutes": 60,
-      "title": "Lunch Break & Sponsor Booth Crawl",
+      "title": "Coffee / Lunch Break, Raffle & Community Photo",
       "type": "break",
       "speakers": [],
-      "abstract": "Refuel with lunch in the OK!Thess atrium, visit sponsor booths, and scan booth QR codes in the QR Raffle tab to collect extra raffle tickets.",
-      "tags": ["Lunch", "Booths", "Raffle"]
+      "abstract": "Coffee / Lunch Break, Raffle, Community Photo, and Hallway Track Networking & Snacks with the GDG Cloud Thessaloniki Team.",
+      "tags": [
+        "Lunch",
+        "Raffle",
+        "Community Photo",
+        "Networking"
+      ]
     },
     {
-      "id": "s-webgpu-chrome",
+      "id": "s-alexey-kourotchkin",
       "roomId": "main",
       "startTime": "14:00",
       "endTime": "14:45",
       "durationMinutes": 45,
-      "title": "WebGPU & On-Device AI Inference in Chrome",
+      "title": "MongoDB for the Agentic World: Agent Management, RAG, Memory and Tools",
       "type": "talk",
       "speakers": [
         {
-          "name": "Kostas Dimitriou",
-          "role": "Web Platform Architect",
-          "company": "NorthWeb Studio",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/kostas-dimitriou.jpg",
-          "bio": "Kostas builds client-side web applications powered by WebAssembly, WebGPU, and modern browser APIs with a focus on offline-first performance.",
+          "name": "Alexey Kourotchkin",
+          "role": "Solutions Architect",
+          "company": "MongoDB",
+          "avatarUrl": "./assets/speakers/2026-devfest/alex.jpeg",
+          "bio": "Solutions Architect at MongoDB, helping organizations design and build modern data platforms and AI-powered applications. Works closely with sales, product and engineering teams to turn business problems into scalable architectures, covering data modelling, performance, vector search, retrieval-augmented generation (RAG), and agentic AI systems on MongoDB Atlas. Previously a Customer Engineer at Google Cloud with a main focus on artificial intelligence, and started his career in legacy integration on IBM Mainframe environments.",
           "socials": {
-            "github": "https://github.com",
-            "website": "https://web.dev"
+            "linkedin": "https://www.linkedin.com/in/alex-kourotchkin-666418127/"
           }
         }
       ],
-      "abstract": "Run multimodal models directly in the browser with zero backend latency using WebGPU, Transformers.js, and Chrome's built-in Prompt API.",
-      "tags": ["Web", "WebGPU", "Chrome"]
+      "abstract": "Explore how modern data platforms power agentic AI systems—covering agent management, retrieval-augmented generation (RAG), persistent agent memory, vector search, and tool integration on MongoDB Atlas.",
+      "tags": [
+        "MongoDB",
+        "Agents",
+        "RAG"
+      ]
     },
     {
-      "id": "w-cloudrun-gpu",
-      "roomId": "workshop1",
-      "startTime": "14:00",
-      "endTime": "15:30",
-      "durationMinutes": 90,
-      "title": "Serverless AI APIs with Cloud Run & GPUs",
-      "type": "workshop",
-      "speakers": [
-        {
-          "name": "Ioannis Petridis",
-          "role": "Cloud Architect",
-          "company": "Hellenic Cloud Partners",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/ioannis-petridis.jpg",
-          "bio": "Ioannis specializes in serverless compute, container optimization, and cost-efficient GPU inference on Google Cloud Run.",
-          "socials": {
-            "linkedin": "https://linkedin.com"
-          }
-        }
-      ],
-      "abstract": "Deploy a containerized open-weights inference service on Cloud Run with NVIDIA L4 GPUs, configure scale-to-zero concurrency, and benchmark cold-start times.",
-      "tags": ["Cloud Run", "GPU", "Workshop"]
-    },
-    {
-      "id": "w-angular-signals",
-      "roomId": "workshop2",
-      "startTime": "14:00",
-      "endTime": "15:30",
-      "durationMinutes": 90,
-      "title": "Modern Reactive Apps with Angular Signals & Zoneless",
-      "type": "workshop",
-      "speakers": [
-        {
-          "name": "Christina Vasileiou",
-          "role": "Frontend Tech Lead",
-          "company": "PixelCraft",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/christina-vasileiou.jpg",
-          "bio": "Christina leads frontend architecture at PixelCraft, mentoring teams on Angular Signals, design systems, and web accessibility.",
-          "socials": {
-            "github": "https://github.com",
-            "x": "https://x.com"
-          }
-        }
-      ],
-      "abstract": "Build ultra-fast zoneless Angular applications using fine-grained Signals, linkedSignal, resource APIs, and incremental hydration.",
-      "tags": ["Angular", "Web", "Workshop"]
-    },
-    {
-      "id": "s-terraform-iac",
+      "id": "s-marcus-bittencourt",
       "roomId": "main",
-      "startTime": "14:55",
-      "endTime": "15:40",
+      "startTime": "14:45",
+      "endTime": "15:30",
       "durationMinutes": 45,
-      "title": "Platform Engineering: Policy-as-Code on Google Cloud",
+      "title": "AI & Data – Accelerate your Data Platform in the Borderless Era",
       "type": "talk",
       "speakers": [
         {
-          "name": "Alexandros Makris",
-          "role": "Security & Cloud Lead",
-          "company": "SecOps GR",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/alexandros-makris.jpg",
-          "bio": "Alexandros helps regulated fintech and SaaS companies automate cloud compliance with Terraform, Open Policy Agent, and Google Cloud IAM.",
+          "name": "Marcus Vinícius Bittencourt",
+          "role": "Head of Data & AI Platforms | GDE in Cloud & AI",
+          "company": "Betsson Group",
+          "avatarUrl": "./assets/speakers/2026-devfest/marcus.jpg",
+          "bio": "Marcus V. Bittencourt is the Head of Data & AI Platforms at Betsson Group (based in Malta), a Google Developer Expert (GDE) in Cloud and AI, and a 10x Microsoft MVP, recognized internationally for his leadership at the intersection of large-scale data platform engineering and generative AI. With an extensive track record spearheading digital transformations and enterprise data architectures across Europe and Latin America, Marcus is a strong advocate for Platform Thinking and Engineering Shift Right. Before relocating to Europe, he served as Head of Data Architecture and Platform at Grupo Boticário.",
           "socials": {
-            "linkedin": "https://linkedin.com"
+            "linkedin": "https://www.linkedin.com/in/marcusbittencourt/",
+            "x": "https://x.com/mvbitt"
           }
         }
       ],
-      "abstract": "How to enforce organization-wide security guardrails with Open Policy Agent, Terraform Cloud Foundation Fabric, and automated drift detection.",
-      "tags": ["Security", "Terraform", "GCP"]
+      "abstract": "The industry standard has been \"Data & AI,\" treating artificial intelligence as the final, distant step of a long engineering pipeline. It is time to flip the equation. In an \"AI & Data\" paradigm, AI is no longer the destination, it is the interface.\n\nThis session explores how to leverage AI as an Accelerator to democratize distributed data consumption. Discover how combining multi-agent autonomous workflows (Agentics) with the new BigQuery Borderless engine abstracts away the complexities of cross-cloud storage (like AWS, Snowflake, and Apache Iceberg), empowering users with true self-service discovery and leaving the era of centralized bottlenecks behind. By adopting an \"AI & Data\" approach and the \"Engineering Shift Right\" philosophy, we can position AI to lead the discovery process.",
+      "tags": [
+        "BigQuery",
+        "AI & Data",
+        "Agentics"
+      ]
     },
     {
-      "id": "s-coffee-afternoon",
+      "id": "s-afternoon-break",
       "roomId": "main",
-      "startTime": "15:40",
-      "endTime": "16:10",
-      "durationMinutes": 30,
-      "title": "Afternoon Coffee, Sweets & Speaker Q&A",
+      "startTime": "15:30",
+      "endTime": "15:50",
+      "durationMinutes": 20,
+      "title": "Short Stretch / Coffee Break & Raffle",
       "type": "break",
       "speakers": [],
-      "abstract": "Grab an afternoon coffee and local treats in the courtyard while chatting 1-on-1 with our speakers.",
-      "tags": ["Coffee", "Networking"]
+      "abstract": "20-minute Coffee Break & Raffle hosted by the GDG Cloud Thessaloniki Team — quick recharge before the final sessions.",
+      "tags": [
+        "Coffee",
+        "Raffle",
+        "Break"
+      ]
     },
     {
-      "id": "s-firebase-genkit",
+      "id": "s-marton-kodok",
       "roomId": "main",
-      "startTime": "16:10",
-      "endTime": "16:55",
+      "startTime": "15:50",
+      "endTime": "16:35",
       "durationMinutes": 45,
-      "title": "Full-Stack AI Apps in Production with Firebase Genkit",
+      "title": "Auto-Patching Vulnerabilities with CodeMender AI",
       "type": "talk",
       "speakers": [
         {
-          "name": "Georgia Nikolaidou",
-          "role": "Developer Advocate",
-          "company": "Firebase Community",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/georgia-nikolaidou.jpg",
-          "bio": "Georgia builds full-stack TypeScript and Firebase applications and loves teaching developers how to ship AI features with strong evaluation suites.",
+          "name": "Márton Kodok",
+          "role": "Senior Software Architect & 10x GDE",
+          "company": "REEA.net",
+          "avatarUrl": "./assets/speakers/2026-devfest/marton.webp",
+          "bio": "10x Google Developer Expert (GDE), 3x Google Cloud Champion Innovator, Certified Cloud Architect @ REEA.net, conference speaker, and consultant/mentor. Márton is a senior software architect at REEA who led the implementation of complex and distributed systems serving millions of users. He has extensive experience in building big data solutions using the Google technology stack, particularly BigQuery.",
           "socials": {
-            "github": "https://github.com",
-            "x": "https://x.com"
+            "linkedin": "https://www.linkedin.com/in/pentium10/",
+            "x": "https://www.twitter.com/@martonkodok"
           }
         }
       ],
-      "abstract": "Build, evaluate, and trace AI-powered TypeScript backends with Firebase Genkit, vector search in Firestore, and real-time streaming UIs.",
-      "tags": ["Firebase", "Genkit", "TypeScript"]
+      "abstract": "The era of manual vulnerability patching is coming to an end. Traditional security scanners alert developers with tons of audit findings, but the best security alert is a Pull Request. Meet CodeMender, Google DeepMind’s autonomous AI code agent powered by Gemini.\n\nThis is a developer tool built specifically for everyday software engineers who write code, build features, and just want to ship. Traditional security tools are scanners—like a passenger screaming that you have a flat tire. CodeMender is a mender—the mechanic that jumps out of the trunk, fixes the tire, and lets you keep driving.\n\nIn this practical, demo-driven session, we will look at how everyday developers can bring CodeMender straight into their development cycle to automate code debt away: running inside a local OS-level sandbox or CI/CD pipeline to execute Proof-of-Concept (PoC) exploits to prove flaws are real, running unit tests to prevent regressions, and writing the exact code fix for you.",
+      "tags": [
+        "Security",
+        "CodeMender",
+        "Gemini"
+      ]
     },
     {
-      "id": "s-lightning-panel",
+      "id": "s-milena-nikolic",
       "roomId": "main",
-      "startTime": "17:05",
-      "endTime": "17:50",
+      "startTime": "16:35",
+      "endTime": "17:20",
       "durationMinutes": 45,
-      "title": "Panel: Tech Careers & Open Source from Thessaloniki to the World",
+      "title": "Dear Diary, How Much Did I Reveal? A Practical Privacy Audit with Google Gemini",
       "type": "talk",
       "speakers": [
         {
-          "name": "Dimitris Alexiou",
-          "role": "GDG Cloud Lead",
-          "company": "GDG Cloud Thessaloniki",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/dimitris-alexiou.jpg",
-          "bio": "Principal Cloud Architect & GDG Cloud Thessaloniki Lead.",
-          "socials": { "linkedin": "https://linkedin.com" }
-        },
-        {
-          "name": "Eleni Papadopoulou",
-          "role": "GDE AI & Cloud",
-          "company": "Aegean AI Labs",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/eleni-papadopoulou.jpg",
-          "bio": "Google Developer Expert in AI & Cloud and co-founder of Aegean AI Labs.",
-          "socials": { "x": "https://x.com" }
-        },
-        {
-          "name": "Nikos Georgiou",
-          "role": "Staff Platform Engineer",
-          "company": "CloudScale EU",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/nikos-georgiou.jpg",
-          "bio": "Staff Platform Engineer & CNCF contributor.",
-          "socials": { "github": "https://github.com" }
+          "name": "Milena Nikolić, PhD",
+          "role": "Assistant Professor",
+          "company": "Univerzitet Metropolitan, Serbia",
+          "avatarUrl": "./assets/speakers/2026-devfest/milena.png",
+          "bio": "Milena Nikolić is an Assistant Professor at the Faculty of Information Technology, Metropolitan University, Serbia, and holds a PhD in Intelligent Software Engineering. Her academic and professional work connects artificial intelligence research, software engineering, and the practical use of intelligent systems, with a research focus on AI reliability, privacy, and responsible AI. With nearly a decade of professional experience in educational technology and software development for organizations in the US and UK, Milena combines industry experience with academic teaching.",
+          "socials": {
+            "linkedin": "https://www.linkedin.com/in/nikolicmilena/",
+            "instagram": "https://www.instagram.com/milenaficent/"
+          }
         }
       ],
-      "abstract": "An open candid conversation with local engineers, GDEs, and tech leads on remote engineering, contributing to open source, and growing Thessaloniki's tech ecosystem.",
-      "tags": ["Panel", "Career", "Community"]
+      "abstract": "How much personal information do we actually reveal when talking to AI, and what happens to those details as the conversation evolves?\n\nDrawing on recent research, this session explores how Google Gemini (and other large language models) reconstruct, reference, and reuse private information, even when the user’s original goal changes. Through controlled experiments and practical examples, we’ll look at how to measure privacy exposure, identify information reuse, distinguish supported responses from hallucinated details, and evaluate different strategies for protecting sensitive data.\n\nSession Outline:\n• The Diary Problem – What do we reveal when we talk to AI?\n• Inside the Experiment – Testing Google Gemini through controlled conversations and changing user goals.\n• Measuring What Gets Revealed – Privacy exposure, exact reconstruction, contextual reuse, and identifying unsupported model responses.\n• Can We Protect Our Data? – Comparing masking, selective disclosure, and different privacy strategies.\n• What Developers Should Know – Practical recommendations and lessons for building safer AI applications.",
+      "tags": [
+        "Privacy",
+        "Gemini",
+        "Responsible AI"
+      ]
     },
     {
       "id": "s-raffle-closing",
       "roomId": "main",
-      "startTime": "17:55",
-      "endTime": "18:30",
-      "durationMinutes": 35,
-      "title": "Closing Remarks & Live DevFest Grand Raffle Draw",
+      "startTime": "17:20",
+      "endTime": "17:40",
+      "durationMinutes": 20,
+      "title": "Final Raffle & Closing Remarks",
       "type": "raffle",
       "speakers": [
         {
-          "name": "Maria Konstantinou",
-          "role": "Community & Sponsors Lead",
+          "name": "Efstathios Iosifidis",
+          "role": "GDG Organizer Ninja",
           "company": "GDG Cloud Thessaloniki",
-          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/dimitris-alexiou.jpg",
-          "bio": "ML Engineer and Community & Sponsors Lead at GDG Cloud Thessaloniki.",
-          "socials": { "linkedin": "https://linkedin.com" }
+          "avatarUrl": "./assets/speakers/gdg-cloud-thessaloniki-devfest-2026/efstathios-iosifidis.jpg",
+          "bio": "GDG Organizer Ninja at GDG Cloud Thessaloniki.",
+          "socials": {
+            "linkedin": "https://www.linkedin.com/in/eiosifidis/"
+          }
+        },
+        {
+          "name": "Katia Tsironi",
+          "role": "GDG Organizer",
+          "company": "GDG Cloud Thessaloniki",
+          "avatarUrl": "./assets/speakers/gdg-cloud-thessaloniki-devfest-2026/katia-tsironi.jpg",
+          "bio": "GDG Organizer at GDG Cloud Thessaloniki.",
+          "socials": {
+            "linkedin": "https://www.linkedin.com/in/katia-tsironi/"
+          }
         }
       ],
-      "abstract": "Make sure you've scanned your booth QR codes! We wrap up the conference, thank our volunteers and sponsors, and draw the winning ticket numbers live on stage.",
-      "tags": ["Raffle", "Prizes", "Closing"]
+      "abstract": "Grand raffle draw, volunteer & sponsor thank-yous, and closing remarks by the GDG Cloud Thessaloniki Team.",
+      "tags": [
+        "Raffle",
+        "Closing"
+      ]
     },
     {
       "id": "s-afterparty",
       "roomId": "main",
-      "startTime": "18:30",
-      "endTime": "19:30",
-      "durationMinutes": 60,
+      "startTime": "17:40",
+      "endTime": "19:00",
+      "durationMinutes": 80,
       "title": "Networking, Pizza & Cold Beers",
       "type": "break",
       "speakers": [],
-      "abstract": "Stick around in the OK!Thess courtyard until 19:00+ for hot pizza, cold beers, music, and relaxed community networking.",
-      "tags": ["Pizza", "Beers", "Networking"]
+      "abstract": "Stick around at OK!Thess for hot pizza, cold beers, and relaxed community networking with speakers and fellow attendees.",
+      "tags": [
+        "Pizza",
+        "Beers",
+        "Networking"
+      ]
     }
   ],
   "activities": [
     {
       "id": "act-01",
-      "code": "DF26-QUIZ-01",
-      "type": "quiz",
-      "title": "Cloud & AI Trivia Quiz",
+      "code": "DF26-RAFFLE-LUNCH",
+      "type": "raffle",
+      "title": "Lunch Break Raffle",
       "sponsor": "GDG Cloud Thessaloniki",
-      "prize": "Google Cloud Swag Pack & Mechanical Keyboard",
-      "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfDevFest2026CloudQuizDemo/viewform",
-      "drawTime": "18:00",
+      "prize": "DevFest 2026 Swag & Partner Goodies",
+      "formUrl": "https://docs.google.com/forms/d/e/REPLACE_WITH_LUNCH_RAFFLE_FORM/viewform",
+      "drawTime": "13:15",
       "status": "active"
     },
     {
       "id": "act-02",
-      "code": "GDG-RAFFLE-CLOUD26",
+      "code": "DF26-RAFFLE-BREAK",
       "type": "raffle",
-      "title": "Google Cloud Booth Raffle",
-      "sponsor": "Google Cloud",
-      "prize": "Google Cloud Backpack & $200 Credits",
-      "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfDevFest2026CloudBoothDemo/viewform",
-      "drawTime": "18:05",
+      "title": "Afternoon Coffee Break Raffle",
+      "sponsor": "GDG Cloud Thessaloniki",
+      "prize": "Partner Swag & Licenses",
+      "formUrl": "https://docs.google.com/forms/d/e/REPLACE_WITH_BREAK_RAFFLE_FORM/viewform",
+      "drawTime": "15:35",
       "status": "active"
     },
     {
       "id": "act-03",
-      "code": "GDG-RAFFLE-JETBRAINS",
+      "code": "DF26-RAFFLE-FINAL",
       "type": "raffle",
-      "title": "JetBrains Lounge Raffle",
-      "sponsor": "JetBrains",
-      "prize": "1-Year All Products Pack License (x3)",
-      "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfDevFest2026JetBrainsDemo/viewform",
-      "drawTime": "18:10",
+      "title": "Grand Final Raffle",
+      "sponsor": "GDG Cloud Thessaloniki",
+      "prize": "DevFest 2026 Grand Prizes",
+      "formUrl": "https://docs.google.com/forms/d/e/REPLACE_WITH_FINAL_RAFFLE_FORM/viewform",
+      "drawTime": "17:20",
       "status": "active"
-    },
-    {
-      "id": "act-04",
-      "code": "GDG-RAFFLE-KEYNOTE",
-      "type": "raffle",
-      "title": "Opening Keynote Check-In",
-      "sponsor": "OK!Thess",
-      "prize": "DevFest 2026 Limited Hoodie",
-      "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfDevFest2026KeynoteDemo/viewform",
-      "drawTime": "13:15",
-      "status": "completed"
     }
   ]
 }
