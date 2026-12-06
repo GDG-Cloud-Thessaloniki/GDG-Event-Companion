@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AppTab, DemoTimeConfig, RaffleEntry, Session } from './types/event';
+import { AppTab, DemoTimeConfig, EventData, RaffleEntry, Session } from './types/event';
 import { useEventData } from './hooks/useEventData';
 import { useTheme } from './hooks/useTheme';
 import { useDynamicFavicon } from './hooks/useDynamicFavicon';
@@ -12,26 +12,47 @@ import { MyAgendaView } from './views/MyAgendaView';
 import { QrRaffleView } from './views/QrRaffleView';
 import { InfoView } from './views/InfoView';
 import { SessionDetailView } from './views/SessionDetailView';
+import { OrganizerView } from './views/OrganizerView';
+
+const PREVIEW_DRAFT_KEY = 'gdg_companion_preview_draft';
 
 interface HashRoute {
   tab: AppTab;
   sessionId: string | null;
+  isOrganizer: boolean;
 }
 
 function parseHashRoute(): HashRoute {
   const hash = window.location.hash.replace(/^#/, '');
+  if (hash === '/organizer') {
+    return { tab: 'schedule', sessionId: null, isOrganizer: true };
+  }
   if (hash.startsWith('/session/')) {
     const id = decodeURIComponent(hash.slice('/session/'.length));
-    return { tab: 'schedule', sessionId: id || null };
+    return { tab: 'schedule', sessionId: id || null, isOrganizer: false };
   }
-  if (hash === '/agenda') return { tab: 'agenda', sessionId: null };
-  if (hash === '/raffle') return { tab: 'raffle', sessionId: null };
-  if (hash === '/info') return { tab: 'info', sessionId: null };
-  return { tab: 'schedule', sessionId: null };
+  if (hash === '/agenda') return { tab: 'agenda', sessionId: null, isOrganizer: false };
+  if (hash === '/raffle') return { tab: 'raffle', sessionId: null, isOrganizer: false };
+  if (hash === '/info') return { tab: 'info', sessionId: null, isOrganizer: false };
+  return { tab: 'schedule', sessionId: null, isOrganizer: false };
+}
+
+function readPreviewDraft(): EventData | null {
+  try {
+    const raw = sessionStorage.getItem(PREVIEW_DRAFT_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as EventData;
+  } catch {
+    return null;
+  }
 }
 
 export function App() {
-  const { event, loading, error, reload } = useEventData();
+  const { event: loadedEvent, loading, error, reload } = useEventData();
+  const [previewDraft, setPreviewDraft] = useState<EventData | null>(() => readPreviewDraft());
+
+  const event = previewDraft ?? loadedEvent;
+
   const { theme, toggleTheme } = useTheme(event?.eventId);
   useDynamicFavicon(event);
 
@@ -59,7 +80,7 @@ export function App() {
     if (window.location.hash !== nextHash) {
       window.location.hash = nextHash;
     } else {
-      setRoute({ tab, sessionId: null });
+      setRoute({ tab, sessionId: null, isOrganizer: false });
     }
   }, []);
 
@@ -75,7 +96,29 @@ export function App() {
     }
   }, [navigateTab]);
 
-  // Load namespaced state once event.json is loaded
+  const handlePreviewLive = useCallback(
+    (draft: EventData) => {
+      try {
+        sessionStorage.setItem(PREVIEW_DRAFT_KEY, JSON.stringify(draft));
+      } catch {
+        // Ignore sessionStorage errors
+      }
+      setPreviewDraft(draft);
+      navigateTab('schedule');
+    },
+    [navigateTab]
+  );
+
+  const handleClearPreview = useCallback(() => {
+    try {
+      sessionStorage.removeItem(PREVIEW_DRAFT_KEY);
+    } catch {
+      // Ignore
+    }
+    setPreviewDraft(null);
+  }, []);
+
+  // Load namespaced state once event is ready
   useEffect(() => {
     if (!event) return;
     setSavedSessionIds(readStorage<string[]>(getNamespacedKey(event.eventId, 'agenda'), []));
@@ -170,7 +213,7 @@ export function App() {
     };
   };
 
-  if (loading) {
+  if (loading && !event) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-gutter-xl gap-gutter-md">
         <div className="w-16 h-16 rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main flex items-center justify-center">
@@ -183,7 +226,7 @@ export function App() {
     );
   }
 
-  if (error || !event) {
+  if ((error || !event) && !previewDraft) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-gutter-xl gap-gutter-md text-center">
         <div className="w-16 h-16 rounded-xl border-[1.5px] border-google-red bg-light-track-raffle dark:bg-dark-track-raffle flex items-center justify-center">
@@ -203,6 +246,8 @@ export function App() {
       </div>
     );
   }
+
+  if (!event) return null;
 
   const detailSession = route.sessionId
     ? event.sessions.find((s) => s.id === route.sessionId) ?? null
@@ -224,8 +269,39 @@ export function App() {
         onOpenInfo={() => navigateTab('info')}
       />
 
+      {previewDraft && !route.isOrganizer && (
+        <div className="bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break border-b-[1.5px] border-light-outline dark:border-dark-outline px-gutter-lg py-gutter-xs flex items-center justify-between gap-gutter-sm flex-wrap no-print">
+          <span className="font-mono text-mono-sm">
+            PREVIEW MODE: Viewing unsaved organizer draft from sessionStorage
+          </span>
+          <div className="flex items-center gap-gutter-sm">
+            <a
+              href="#/organizer"
+              className="font-label text-label-sm underline"
+            >
+              Back to Organizer
+            </a>
+            <button
+              type="button"
+              onClick={handleClearPreview}
+              className="font-label text-label-sm underline"
+            >
+              Exit Preview
+            </button>
+          </div>
+        </div>
+      )}
+
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-gutter-lg md:px-gutter-xl pt-gutter-lg md:pt-gutter-xl pb-24 md:pb-12">
-        {route.sessionId ? (
+        {route.isOrganizer ? (
+          <OrganizerView
+            event={event}
+            hasPreviewDraft={Boolean(previewDraft)}
+            onExitOrganizer={() => navigateTab('schedule')}
+            onPreviewLive={handlePreviewLive}
+            onClearPreview={handleClearPreview}
+          />
+        ) : route.sessionId ? (
           <SessionDetailView
             session={detailSession}
             room={detailRoom}
@@ -286,31 +362,35 @@ export function App() {
         )}
       </main>
 
-      <footer className="hidden md:flex items-center justify-between gap-gutter-md max-w-[1440px] w-full mx-auto px-gutter-xl py-gutter-lg border-t-[1.5px] border-light-outline-subtle dark:border-dark-outline-subtle font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant no-print">
-        <span>
-          {'{ '}
-          {event.chapterName} • {event.eventName} {event.eventYear}
-          {' }'}
-        </span>
-        <button
-          type="button"
-          onClick={() =>
-            handleChangeDemoTime({ ...demoTime, enabled: !demoTime.enabled })
-          }
-          className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
-        >
-          {demoTime.enabled
-            ? `Demo Live Time: ON (${demoTime.time})`
-            : 'Demo Live Time: OFF'}
-        </button>
-      </footer>
+      {!route.isOrganizer && (
+        <>
+          <footer className="hidden md:flex items-center justify-between gap-gutter-md max-w-[1440px] w-full mx-auto px-gutter-xl py-gutter-lg border-t-[1.5px] border-light-outline-subtle dark:border-dark-outline-subtle font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant no-print">
+            <span>
+              {'{ '}
+              {event.chapterName} • {event.eventName} {event.eventYear}
+              {' }'}
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                handleChangeDemoTime({ ...demoTime, enabled: !demoTime.enabled })
+              }
+              className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+            >
+              {demoTime.enabled
+                ? `Demo Live Time: ON (${demoTime.time})`
+                : 'Demo Live Time: OFF'}
+            </button>
+          </footer>
 
-      <BottomNav
-        activeTab={route.tab}
-        onTabChange={navigateTab}
-        agendaCount={savedSessionIds.length}
-        raffleCount={raffleEntries.length}
-      />
+          <BottomNav
+            activeTab={route.tab}
+            onTabChange={navigateTab}
+            agendaCount={savedSessionIds.length}
+            raffleCount={raffleEntries.length}
+          />
+        </>
+      )}
     </div>
   );
 }

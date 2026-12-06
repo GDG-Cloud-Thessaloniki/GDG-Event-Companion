@@ -1,0 +1,1170 @@
+import { ChangeEvent, useEffect, useMemo, useState } from 'react';
+import QRCode from 'qrcode';
+import {
+  EventData,
+  Raffle,
+  Room,
+  RoomColorToken,
+  Session,
+  SessionType,
+  Speaker,
+  ThemePreset,
+} from '../types/event';
+import { generateFaviconDataUrl } from '../hooks/useDynamicFavicon';
+
+interface OrganizerViewProps {
+  event: EventData;
+  hasPreviewDraft: boolean;
+  onExitOrganizer: () => void;
+  onPreviewLive: (draft: EventData) => void;
+  onClearPreview: () => void;
+}
+
+type OrganizerTab = 'branding' | 'rooms' | 'sessions' | 'raffles' | 'raw';
+
+interface ValidationResult {
+  valid: boolean;
+  errors: string[];
+}
+
+export function validateEventSchema(raw: string): {
+  data: EventData | null;
+  validation: ValidationResult;
+} {
+  try {
+    const parsed = JSON.parse(raw) as Partial<EventData>;
+    const errors: string[] = [];
+
+    if (!parsed.eventId || typeof parsed.eventId !== 'string') {
+      errors.push('Missing "eventId" string.');
+    }
+    if (!parsed.eventName || typeof parsed.eventName !== 'string') {
+      errors.push('Missing "eventName" string.');
+    }
+    if (!parsed.chapterName || typeof parsed.chapterName !== 'string') {
+      errors.push('Missing "chapterName" string.');
+    }
+    if (!parsed.date || !/^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) {
+      errors.push('"date" must be formatted as YYYY-MM-DD.');
+    }
+    if (!Array.isArray(parsed.rooms) || parsed.rooms.length < 1 || parsed.rooms.length > 3) {
+      errors.push('"rooms" must be an array of 1 to 3 rooms.');
+    }
+    if (!Array.isArray(parsed.sessions)) {
+      errors.push('"sessions" must be an array.');
+    } else if (Array.isArray(parsed.rooms)) {
+      const roomIds = new Set(parsed.rooms.map((r) => r.id));
+      parsed.sessions.forEach((s, idx) => {
+        if (!s.id || !s.title) errors.push(`Session #${idx + 1} missing id or title.`);
+        if (!roomIds.has(s.roomId)) {
+          errors.push(`Session "${s.title || idx}" references unknown roomId "${s.roomId}".`);
+        }
+      });
+    }
+    if (!Array.isArray(parsed.raffles)) {
+      errors.push('"raffles" must be an array.');
+    }
+
+    return {
+      data: errors.length === 0 ? (parsed as EventData) : null,
+      validation: { valid: errors.length === 0, errors },
+    };
+  } catch (err) {
+    return {
+      data: null,
+      validation: {
+        valid: false,
+        errors: [err instanceof Error ? err.message : 'Invalid JSON syntax'],
+      },
+    };
+  }
+}
+
+export function OrganizerView({
+  event,
+  hasPreviewDraft,
+  onExitOrganizer,
+  onPreviewLive,
+  onClearPreview,
+}: OrganizerViewProps) {
+  const [activeTab, setActiveTab] = useState<OrganizerTab>('branding');
+  const [draft, setDraft] = useState<EventData>(() => structuredClone(event));
+  const [rawJson, setRawJson] = useState<string>(() => JSON.stringify(event, null, 2));
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importSuccess, setImportSuccess] = useState<string | null>(null);
+  const [faviconPreview, setFaviconPreview] = useState<string>('');
+  const [selectedSessionId, setSelectedSessionId] = useState<string>(
+    event.sessions[0]?.id ?? ''
+  );
+  const [raffleQrMap, setRaffleQrMap] = useState<Record<string, string>>({});
+
+  // Keep rawJson synced when visual tabs update draft
+  const applyDraft = (updater: (prev: EventData) => EventData) => {
+    setDraft((prev) => {
+      const next = updater(prev);
+      setRawJson(JSON.stringify(next, null, 2));
+      return next;
+    });
+  };
+
+  const validation = useMemo(() => validateEventSchema(rawJson).validation, [rawJson]);
+
+  // Favicon preview for Event & Branding tab
+  useEffect(() => {
+    if (!draft.logoUrl) {
+      setFaviconPreview('');
+      return;
+    }
+    generateFaviconDataUrl(draft.logoUrl)
+      .then((url) => setFaviconPreview(url))
+      .catch(() => setFaviconPreview(''));
+  }, [draft.logoUrl]);
+
+  // Generate QR codes for all raffles in the Printable QR Sheet
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all(
+      draft.raffles.map(async (r) => {
+        if (!r.code.trim()) return [r.id, ''] as const;
+        try {
+          const url = await QRCode.toDataURL(r.code.trim(), {
+            width: 280,
+            margin: 2,
+            color: { dark: '#1E1E1E', light: '#FFFFFF' },
+          });
+          return [r.id, url] as const;
+        } catch {
+          return [r.id, ''] as const;
+        }
+      })
+    ).then((entries) => {
+      if (!cancelled) {
+        setRaffleQrMap(Object.fromEntries(entries));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [draft.raffles]);
+
+  const handleImportFile = (e: ChangeEvent<HTMLInputElement>) => {
+    setImportError(null);
+    setImportSuccess(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === 'string' ? reader.result : '';
+      const { data, validation: res } = validateEventSchema(text);
+      if (!res.valid || !data) {
+        setImportError(`Import failed: ${res.errors.join(' ')}`);
+        return;
+      }
+      setDraft(data);
+      setRawJson(JSON.stringify(data, null, 2));
+      setSelectedSessionId(data.sessions[0]?.id ?? '');
+      setImportSuccess(`Loaded "${file.name}" (${data.sessions.length} sessions).`);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleLogoUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        const result = reader.result;
+        applyDraft((d) => ({ ...d, logoUrl: result }));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleDownloadJson = () => {
+    const formatted = JSON.stringify(draft, null, 2);
+    const blob = new Blob([formatted], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'event.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleRawJsonChange = (text: string) => {
+    setRawJson(text);
+    const { data } = validateEventSchema(text);
+    if (data) {
+      setDraft(data);
+    }
+  };
+
+  const handleAddRoom = () => {
+    if (draft.rooms.length >= 3) return;
+    const idx = draft.rooms.length + 1;
+    const newRoom: Room = {
+      id: `room-${idx}`,
+      name: `Track ${idx}`,
+      shortCode: `HALL ${idx}`,
+      colorToken: idx === 2 ? 'workshop' : 'break',
+    };
+    applyDraft((d) => ({ ...d, rooms: [...d.rooms, newRoom] }));
+  };
+
+  const handleRemoveRoom = (roomId: string) => {
+    if (draft.rooms.length <= 1) return;
+    const fallbackRoomId = draft.rooms.find((r) => r.id !== roomId)?.id ?? draft.rooms[0].id;
+    applyDraft((d) => ({
+      ...d,
+      rooms: d.rooms.filter((r) => r.id !== roomId),
+      sessions: d.sessions.map((s) =>
+        s.roomId === roomId ? { ...s, roomId: fallbackRoomId } : s
+      ),
+    }));
+  };
+
+  const handleAddSession = () => {
+    const newId = `s-${Date.now().toString().slice(-5)}`;
+    const newSession: Session = {
+      id: newId,
+      roomId: draft.rooms[0]?.id ?? 'main',
+      startTime: '15:00',
+      endTime: '15:45',
+      durationMinutes: 45,
+      title: 'New Session Title',
+      type: 'talk',
+      speakers: [
+        {
+          name: 'Speaker Name',
+          role: 'Software Engineer',
+          company: draft.chapterName,
+          avatarUrl: '',
+          bio: 'Speaker biography.',
+          socials: {},
+        },
+      ],
+      abstract: 'Session description and key takeaways.',
+      tags: ['GDG'],
+    };
+    applyDraft((d) => ({ ...d, sessions: [...d.sessions, newSession] }));
+    setSelectedSessionId(newId);
+  };
+
+  const handleMoveSession = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= draft.sessions.length) return;
+    applyDraft((d) => {
+      const copy = [...d.sessions];
+      const [item] = copy.splice(index, 1);
+      copy.splice(target, 0, item);
+      return { ...d, sessions: copy };
+    });
+  };
+
+  const handleDeleteSession = (sessionId: string) => {
+    applyDraft((d) => {
+      const next = d.sessions.filter((s) => s.id !== sessionId);
+      if (selectedSessionId === sessionId) {
+        setSelectedSessionId(next[0]?.id ?? '');
+      }
+      return { ...d, sessions: next };
+    });
+  };
+
+  const handleAddRaffle = () => {
+    const idx = draft.raffles.length + 1;
+    const newRaffle: Raffle = {
+      id: `r-${Date.now().toString().slice(-4)}`,
+      code: `GDG-RAFFLE-PRIZE${idx}`,
+      title: `Sponsor Booth #${idx}`,
+      sponsor: 'Community Sponsor',
+      prize: 'DevFest Swag Pack',
+      drawTime: '18:00',
+      status: 'active',
+    };
+    applyDraft((d) => ({ ...d, raffles: [...d.raffles, newRaffle] }));
+  };
+
+  const activeSession = draft.sessions.find((s) => s.id === selectedSessionId);
+  const activeSessionIndex = draft.sessions.findIndex((s) => s.id === selectedSessionId);
+
+  return (
+    <div className="max-w-5xl mx-auto flex flex-col gap-gutter-lg">
+      {/* Top Action Bar (Hidden in Print) */}
+      <div className="rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-md shadow-[2px_2px_0px_#1E1E1E] dark:shadow-none no-print">
+        <div className="flex items-center justify-between gap-gutter-md flex-wrap">
+          <div className="flex items-center gap-gutter-md flex-wrap">
+            <button
+              type="button"
+              onClick={onExitOrganizer}
+              className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-track-main dark:hover:bg-dark-track-main font-label text-label-sm"
+            >
+              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              <span>Exit Organizer Mode</span>
+            </button>
+
+            <div>
+              <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                // UNLISTED ORGANIZER WORKSPACE
+              </span>
+              <h1 className="font-headline text-headline-lg-mobile">
+                Event JSON Studio
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-gutter-sm flex-wrap">
+            <label className="cursor-pointer inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-sm">
+              <span className="material-symbols-outlined text-[18px]">upload_file</span>
+              <span>Import event.json</span>
+              <input
+                type="file"
+                accept=".json,application/json"
+                onChange={handleImportFile}
+                className="hidden"
+              />
+            </label>
+
+            <button
+              type="button"
+              disabled={!validation.valid}
+              onClick={() => onPreviewLive(draft)}
+              className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main disabled:opacity-40 font-label text-label-sm"
+            >
+              <span className="material-symbols-outlined text-[18px]">visibility</span>
+              <span>Preview Live in App</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={!validation.valid}
+              onClick={handleDownloadJson}
+              className="inline-flex items-center gap-gutter-xs px-gutter-xl py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary disabled:opacity-40 shadow-[2px_2px_0px_#1E1E1E] dark:shadow-none font-label text-label-lg"
+            >
+              <span className="material-symbols-outlined text-[18px]">download</span>
+              <span>Download event.json</span>
+            </button>
+          </div>
+        </div>
+
+        {hasPreviewDraft && (
+          <div className="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break font-label text-label-sm">
+            <span>Session preview draft is currently active in the app.</span>
+            <button
+              type="button"
+              onClick={onClearPreview}
+              className="underline font-mono text-mono-sm"
+            >
+              Reset to public event.json
+            </button>
+          </div>
+        )}
+
+        {importError && (
+          <div className="rounded-lg border-[1.5px] border-google-red bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle p-gutter-md font-mono text-mono-sm">
+            {importError}
+          </div>
+        )}
+
+        {importSuccess && (
+          <div className="rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-workshop dark:bg-dark-track-workshop text-light-on-track-workshop dark:text-dark-on-track-workshop p-gutter-md font-mono text-mono-sm">
+            {importSuccess}
+          </div>
+        )}
+
+        {!validation.valid && (
+          <ul className="rounded-lg border-[1.5px] border-google-red bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle p-gutter-md font-mono text-mono-sm list-disc pl-6">
+            {validation.errors.map((err, i) => (
+              <li key={i}>{err}</li>
+            ))}
+          </ul>
+        )}
+
+        {/* Editor Tabs */}
+        <div className="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pt-gutter-xs">
+          {(
+            [
+              { id: 'branding', label: 'Event & Branding' },
+              { id: 'rooms', label: `Rooms (${draft.rooms.length})` },
+              { id: 'sessions', label: `Sessions & Speakers (${draft.sessions.length})` },
+              { id: 'raffles', label: `Raffles & QR Sheet (${draft.raffles.length})` },
+              { id: 'raw', label: 'Raw JSON' },
+            ] as { id: OrganizerTab; label: string }[]
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline whitespace-nowrap font-label text-label-sm transition-colors duration-state-change ${
+                activeTab === tab.id
+                  ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                  : 'bg-light-surface-container dark:bg-dark-surface-container'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Tab 1: Event & Branding */}
+      {activeTab === 'branding' && (
+        <section className="rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-lg no-print">
+          <h2 className="font-headline text-title-md">Event Metadata &amp; Branding</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label className="flex flex-col gap-1 font-label text-label-sm">
+              <span>Event ID (localStorage namespace)</span>
+              <input
+                type="text"
+                value={draft.eventId}
+                onChange={(e) => applyDraft((d) => ({ ...d, eventId: e.target.value }))}
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-mono text-mono-sm"
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-label text-label-sm">
+              <span>Chapter Name</span>
+              <input
+                type="text"
+                value={draft.chapterName}
+                onChange={(e) => applyDraft((d) => ({ ...d, chapterName: e.target.value }))}
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-sm"
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-label text-label-sm">
+              <span>Event Name</span>
+              <input
+                type="text"
+                value={draft.eventName}
+                onChange={(e) => applyDraft((d) => ({ ...d, eventName: e.target.value }))}
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-sm"
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-label text-label-sm">
+              <span>Event Year</span>
+              <input
+                type="text"
+                value={draft.eventYear}
+                onChange={(e) => applyDraft((d) => ({ ...d, eventYear: e.target.value }))}
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-mono text-mono-sm"
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-label text-label-sm">
+              <span>Location</span>
+              <input
+                type="text"
+                value={draft.location}
+                onChange={(e) => applyDraft((d) => ({ ...d, location: e.target.value }))}
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-sm"
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-label text-label-sm">
+              <span>Date (YYYY-MM-DD)</span>
+              <input
+                type="date"
+                value={draft.date}
+                onChange={(e) => applyDraft((d) => ({ ...d, date: e.target.value }))}
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-mono text-mono-sm"
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-label text-label-sm">
+              <span>Theme Preset</span>
+              <select
+                value={draft.themePreset}
+                onChange={(e) =>
+                  applyDraft((d) => ({ ...d, themePreset: e.target.value as ThemePreset }))
+                }
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-mono text-mono-sm"
+              >
+                <option value="devfest">devfest</option>
+                <option value="build-with-ai">build-with-ai</option>
+                <option value="default">default</option>
+              </select>
+            </label>
+          </div>
+
+          {/* Logo & Favicon Tester */}
+          <div className="p-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container flex flex-col gap-gutter-sm">
+            <div className="flex items-center justify-between gap-gutter-sm flex-wrap">
+              <span className="font-label text-label-lg">
+                Logo URL &amp; Automatic 64×64 Favicon Preview
+              </span>
+              <label className="cursor-pointer px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main font-label text-label-sm">
+                Upload Local Image
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                  onChange={handleLogoUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+            <input
+              type="text"
+              value={draft.logoUrl ?? ''}
+              onChange={(e) => applyDraft((d) => ({ ...d, logoUrl: e.target.value }))}
+              placeholder="./assets/logo.png or https://..."
+              className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-sm font-mono text-mono-sm"
+            />
+            <div className="flex items-center gap-gutter-xl pt-gutter-xs flex-wrap">
+              <div className="flex items-center gap-gutter-sm">
+                <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Header (max 44px):
+                </span>
+                {draft.logoUrl ? (
+                  <img
+                    src={draft.logoUrl}
+                    alt="Header logo preview"
+                    className="max-h-[44px] w-auto object-contain rounded-sm border border-light-outline-subtle bg-white p-1"
+                  />
+                ) : (
+                  <span className="font-mono text-mono-sm">None</span>
+                )}
+              </div>
+              <div className="flex items-center gap-gutter-sm">
+                <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  64×64 Favicon:
+                </span>
+                {faviconPreview ? (
+                  <img src={faviconPreview} alt="Favicon preview" className="w-8 h-8" />
+                ) : (
+                  <span className="font-mono text-mono-sm">N/A</span>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Tab 2: Rooms (1-3) */}
+      {activeTab === 'rooms' && (
+        <section className="rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-md no-print">
+          <div className="flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 className="font-headline text-title-md">Rooms / Tracks (1 to 3)</h2>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                1 room renders a single-track timeline; 2–3 rooms render multi-track columns on desktop.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={draft.rooms.length >= 3}
+              onClick={handleAddRoom}
+              className="px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-workshop dark:bg-dark-track-workshop text-light-on-track-workshop dark:text-dark-on-track-workshop disabled:opacity-40 font-label text-label-sm"
+            >
+              + Add Room
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-gutter-md">
+            {draft.rooms.map((room, idx) => (
+              <div
+                key={room.id}
+                className="p-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container grid grid-cols-1 sm:grid-cols-[1fr_1fr_140px_auto] gap-gutter-sm items-end"
+              >
+                <label className="flex flex-col gap-1 font-label text-label-sm">
+                  <span>Room Name</span>
+                  <input
+                    type="text"
+                    value={room.name}
+                    onChange={(e) =>
+                      applyDraft((d) => ({
+                        ...d,
+                        rooms: d.rooms.map((r, i) =>
+                          i === idx ? { ...r, name: e.target.value } : r
+                        ),
+                      }))
+                    }
+                    className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-xs font-body text-body-sm"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 font-label text-label-sm">
+                  <span>Short Code (e.g. HALL A)</span>
+                  <input
+                    type="text"
+                    value={room.shortCode}
+                    onChange={(e) =>
+                      applyDraft((d) => ({
+                        ...d,
+                        rooms: d.rooms.map((r, i) =>
+                          i === idx ? { ...r, shortCode: e.target.value } : r
+                        ),
+                      }))
+                    }
+                    className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-xs font-mono text-mono-sm"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 font-label text-label-sm">
+                  <span>Color Token</span>
+                  <select
+                    value={room.colorToken ?? 'main'}
+                    onChange={(e) =>
+                      applyDraft((d) => ({
+                        ...d,
+                        rooms: d.rooms.map((r, i) =>
+                          i === idx
+                            ? { ...r, colorToken: e.target.value as RoomColorToken }
+                            : r
+                        ),
+                      }))
+                    }
+                    className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-xs font-mono text-mono-sm"
+                  >
+                    <option value="main">main</option>
+                    <option value="workshop">workshop</option>
+                    <option value="break">break</option>
+                    <option value="raffle">raffle</option>
+                  </select>
+                </label>
+
+                <button
+                  type="button"
+                  disabled={draft.rooms.length <= 1}
+                  onClick={() => handleRemoveRoom(room.id)}
+                  className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-google-red bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle disabled:opacity-40 font-label text-label-sm"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Tab 3: Sessions & Speakers */}
+      {activeTab === 'sessions' && (
+        <section className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-gutter-lg items-start no-print">
+          {/* Session List + Reorder */}
+          <div className="rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-md flex flex-col gap-gutter-sm">
+            <div className="flex items-center justify-between gap-gutter-xs">
+              <h2 className="font-title text-title-md">Sessions</h2>
+              <button
+                type="button"
+                onClick={handleAddSession}
+                className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-workshop dark:bg-dark-track-workshop text-light-on-track-workshop dark:text-dark-on-track-workshop font-label text-label-sm"
+              >
+                + Add
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-gutter-xs max-h-[520px] overflow-y-auto pr-1">
+              {draft.sessions.map((s, idx) => (
+                <div
+                  key={s.id}
+                  className={`p-gutter-sm rounded-lg border-[1.5px] flex items-center justify-between gap-gutter-xs cursor-pointer ${
+                    s.id === selectedSessionId
+                      ? 'border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main'
+                      : 'border-light-outline-subtle dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container'
+                  }`}
+                  onClick={() => setSelectedSessionId(s.id)}
+                >
+                  <div className="min-w-0">
+                    <div className="font-mono text-mono-sm tabular-nums">{s.startTime}</div>
+                    <div className="font-label text-label-sm truncate">{s.title}</div>
+                  </div>
+                  <div className="flex flex-col gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleMoveSession(idx, -1);
+                      }}
+                      aria-label="Move session up"
+                      className="text-[12px] px-1 rounded border border-light-outline-subtle disabled:opacity-30"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === draft.sessions.length - 1}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleMoveSession(idx, 1);
+                      }}
+                      aria-label="Move session down"
+                      className="text-[12px] px-1 rounded border border-light-outline-subtle disabled:opacity-30"
+                    >
+                      ↓
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Active Session Editor */}
+          {activeSession ? (
+            <div className="rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-md">
+              <div className="flex items-center justify-between gap-gutter-sm">
+                <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Editing Session #{activeSessionIndex + 1} ({activeSession.id})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteSession(activeSession.id)}
+                  className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-google-red bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle font-label text-label-sm"
+                >
+                  Delete Session
+                </button>
+              </div>
+
+              <label className="flex flex-col gap-1 font-label text-label-sm">
+                <span>Title</span>
+                <input
+                  type="text"
+                  value={activeSession.title}
+                  onChange={(e) =>
+                    applyDraft((d) => ({
+                      ...d,
+                      sessions: d.sessions.map((s) =>
+                        s.id === activeSession.id ? { ...s, title: e.target.value } : s
+                      ),
+                    }))
+                  }
+                  className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-sm"
+                />
+              </label>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+                <label className="flex flex-col gap-1 font-label text-label-sm">
+                  <span>Room</span>
+                  <select
+                    value={activeSession.roomId}
+                    onChange={(e) =>
+                      applyDraft((d) => ({
+                        ...d,
+                        sessions: d.sessions.map((s) =>
+                          s.id === activeSession.id ? { ...s, roomId: e.target.value } : s
+                        ),
+                      }))
+                    }
+                    className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-sm py-gutter-xs font-mono text-mono-sm"
+                  >
+                    {draft.rooms.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="flex flex-col gap-1 font-label text-label-sm">
+                  <span>Type</span>
+                  <select
+                    value={activeSession.type}
+                    onChange={(e) =>
+                      applyDraft((d) => ({
+                        ...d,
+                        sessions: d.sessions.map((s) =>
+                          s.id === activeSession.id
+                            ? { ...s, type: e.target.value as SessionType }
+                            : s
+                        ),
+                      }))
+                    }
+                    className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-sm py-gutter-xs font-mono text-mono-sm"
+                  >
+                    <option value="talk">talk</option>
+                    <option value="workshop">workshop</option>
+                    <option value="keynote">keynote</option>
+                    <option value="break">break</option>
+                    <option value="raffle">raffle</option>
+                  </select>
+                </label>
+
+                <label className="flex flex-col gap-1 font-label text-label-sm">
+                  <span>Start Time</span>
+                  <input
+                    type="text"
+                    value={activeSession.startTime}
+                    onChange={(e) =>
+                      applyDraft((d) => ({
+                        ...d,
+                        sessions: d.sessions.map((s) =>
+                          s.id === activeSession.id
+                            ? { ...s, startTime: e.target.value }
+                            : s
+                        ),
+                      }))
+                    }
+                    className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-sm py-gutter-xs font-mono text-mono-sm"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 font-label text-label-sm">
+                  <span>End Time</span>
+                  <input
+                    type="text"
+                    value={activeSession.endTime}
+                    onChange={(e) =>
+                      applyDraft((d) => ({
+                        ...d,
+                        sessions: d.sessions.map((s) =>
+                          s.id === activeSession.id
+                            ? { ...s, endTime: e.target.value }
+                            : s
+                        ),
+                      }))
+                    }
+                    className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-sm py-gutter-xs font-mono text-mono-sm"
+                  />
+                </label>
+              </div>
+
+              <label className="flex flex-col gap-1 font-label text-label-sm">
+                <span>Abstract / Description</span>
+                <textarea
+                  rows={4}
+                  value={activeSession.abstract}
+                  onChange={(e) =>
+                    applyDraft((d) => ({
+                      ...d,
+                      sessions: d.sessions.map((s) =>
+                        s.id === activeSession.id ? { ...s, abstract: e.target.value } : s
+                      ),
+                    }))
+                  }
+                  className="rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container p-gutter-sm font-body text-body-sm"
+                />
+              </label>
+
+              {/* Speakers */}
+              <div className="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-subtle dark:border-dark-outline-subtle">
+                <div className="flex items-center justify-between">
+                  <span className="font-label text-label-lg">Speakers</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const newSpeaker: Speaker = {
+                        name: 'New Speaker',
+                        role: 'Engineer',
+                        company: '',
+                        avatarUrl: '',
+                        bio: '',
+                        socials: {},
+                      };
+                      applyDraft((d) => ({
+                        ...d,
+                        sessions: d.sessions.map((s) =>
+                          s.id === activeSession.id
+                            ? { ...s, speakers: [...s.speakers, newSpeaker] }
+                            : s
+                        ),
+                      }));
+                    }}
+                    className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm"
+                  >
+                    + Add Speaker
+                  </button>
+                </div>
+
+                {activeSession.speakers.map((sp, spIdx) => (
+                  <div
+                    key={spIdx}
+                    className="p-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container flex flex-col gap-gutter-xs"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-mono-sm">Speaker #{spIdx + 1}</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          applyDraft((d) => ({
+                            ...d,
+                            sessions: d.sessions.map((s) =>
+                              s.id === activeSession.id
+                                ? {
+                                    ...s,
+                                    speakers: s.speakers.filter((_, i) => i !== spIdx),
+                                  }
+                                : s
+                            ),
+                          }))
+                        }
+                        className="font-mono text-mono-sm text-google-red"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-xs">
+                      <input
+                        type="text"
+                        placeholder="Full Name"
+                        value={sp.name}
+                        onChange={(e) =>
+                          applyDraft((d) => ({
+                            ...d,
+                            sessions: d.sessions.map((s) =>
+                              s.id === activeSession.id
+                                ? {
+                                    ...s,
+                                    speakers: s.speakers.map((item, i) =>
+                                      i === spIdx ? { ...item, name: e.target.value } : item
+                                    ),
+                                  }
+                                : s
+                            ),
+                          }))
+                        }
+                        className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-xs font-body text-body-sm"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Role / Title"
+                        value={sp.role}
+                        onChange={(e) =>
+                          applyDraft((d) => ({
+                            ...d,
+                            sessions: d.sessions.map((s) =>
+                              s.id === activeSession.id
+                                ? {
+                                    ...s,
+                                    speakers: s.speakers.map((item, i) =>
+                                      i === spIdx ? { ...item, role: e.target.value } : item
+                                    ),
+                                  }
+                                : s
+                            ),
+                          }))
+                        }
+                        className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-xs font-body text-body-sm"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Company"
+                        value={sp.company}
+                        onChange={(e) =>
+                          applyDraft((d) => ({
+                            ...d,
+                            sessions: d.sessions.map((s) =>
+                              s.id === activeSession.id
+                                ? {
+                                    ...s,
+                                    speakers: s.speakers.map((item, i) =>
+                                      i === spIdx ? { ...item, company: e.target.value } : item
+                                    ),
+                                  }
+                                : s
+                            ),
+                          }))
+                        }
+                        className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-xs font-body text-body-sm"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Photo URL (avatarUrl)"
+                        value={sp.avatarUrl ?? ''}
+                        onChange={(e) =>
+                          applyDraft((d) => ({
+                            ...d,
+                            sessions: d.sessions.map((s) =>
+                              s.id === activeSession.id
+                                ? {
+                                    ...s,
+                                    speakers: s.speakers.map((item, i) =>
+                                      i === spIdx
+                                        ? { ...item, avatarUrl: e.target.value }
+                                        : item
+                                    ),
+                                  }
+                                : s
+                            ),
+                          }))
+                        }
+                        className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-xs font-mono text-mono-sm"
+                      />
+                    </div>
+                    <textarea
+                      rows={2}
+                      placeholder="Speaker Bio"
+                      value={sp.bio ?? ''}
+                      onChange={(e) =>
+                        applyDraft((d) => ({
+                          ...d,
+                          sessions: d.sessions.map((s) =>
+                            s.id === activeSession.id
+                              ? {
+                                  ...s,
+                                  speakers: s.speakers.map((item, i) =>
+                                    i === spIdx ? { ...item, bio: e.target.value } : item
+                                  ),
+                                }
+                              : s
+                          ),
+                        }))
+                      }
+                      className="rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-xs font-body text-body-sm"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-xl text-center">
+              Select or add a session to edit.
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Tab 4: Raffles & Printable QR Sheet */}
+      {activeTab === 'raffles' && (
+        <section className="flex flex-col gap-gutter-lg">
+          <div className="rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex items-center justify-between gap-gutter-md flex-wrap no-print">
+            <div>
+              <h2 className="font-headline text-title-md">Raffles &amp; Printable QR Sheet</h2>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Add or edit sponsor raffles, then print high-contrast QR cards for booths.
+              </p>
+            </div>
+            <div className="flex items-center gap-gutter-sm">
+              <button
+                type="button"
+                onClick={handleAddRaffle}
+                className="px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-workshop dark:bg-dark-track-workshop text-light-on-track-workshop dark:text-dark-on-track-workshop font-label text-label-sm"
+              >
+                + Add Raffle
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm"
+              >
+                <span className="material-symbols-outlined text-[18px]">print</span>
+                <span>Print QR Sheet</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Printable Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+            {draft.raffles.map((raffle, idx) => (
+              <div
+                key={raffle.id}
+                className="rounded-xl border-[1.5px] border-[#1E1E1E] bg-white text-[#1E1E1E] p-gutter-lg flex flex-col items-center text-center gap-gutter-sm break-inside-avoid"
+              >
+                <div className="w-full flex items-center justify-between gap-gutter-xs no-print">
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                    Raffle #{idx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      applyDraft((d) => ({
+                        ...d,
+                        raffles: d.raffles.filter((_, i) => i !== idx),
+                      }))
+                    }
+                    className="font-mono text-mono-sm text-google-red"
+                  >
+                    Remove
+                  </button>
+                </div>
+
+                {raffleQrMap[raffle.id] && (
+                  <img
+                    src={raffleQrMap[raffle.id]}
+                    alt={`QR code for ${raffle.title}`}
+                    className="w-48 h-48 border-[1.5px] border-[#1E1E1E] rounded-lg p-1 bg-white"
+                  />
+                )}
+
+                <span className="font-mono text-mono-md px-gutter-md py-0.5 rounded-full border-[1.5px] border-[#1E1E1E] bg-[#FFE7A5]">
+                  {raffle.code}
+                </span>
+                <h3 className="font-headline text-headline-lg-mobile">{raffle.title}</h3>
+                <p className="font-label text-label-sm">
+                  {raffle.sponsor} • {raffle.prize}
+                </p>
+
+                {/* Inline Edit Inputs (Hidden in Print) */}
+                <div className="w-full flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-subtle no-print">
+                  <input
+                    type="text"
+                    aria-label="Raffle code"
+                    value={raffle.code}
+                    onChange={(e) =>
+                      applyDraft((d) => ({
+                        ...d,
+                        raffles: d.raffles.map((r, i) =>
+                          i === idx ? { ...r, code: e.target.value } : r
+                        ),
+                      }))
+                    }
+                    className="rounded-full border-[1.5px] border-[#1E1E1E] bg-[#F7F7F7] px-gutter-md py-1 font-mono text-mono-sm"
+                  />
+                  <input
+                    type="text"
+                    aria-label="Raffle title"
+                    value={raffle.title}
+                    onChange={(e) =>
+                      applyDraft((d) => ({
+                        ...d,
+                        raffles: d.raffles.map((r, i) =>
+                          i === idx ? { ...r, title: e.target.value } : r
+                        ),
+                      }))
+                    }
+                    className="rounded-full border-[1.5px] border-[#1E1E1E] bg-[#F7F7F7] px-gutter-md py-1 font-body text-body-sm"
+                  />
+                  <div className="grid grid-cols-2 gap-gutter-xs">
+                    <input
+                      type="text"
+                      aria-label="Raffle sponsor"
+                      value={raffle.sponsor}
+                      onChange={(e) =>
+                        applyDraft((d) => ({
+                          ...d,
+                          raffles: d.raffles.map((r, i) =>
+                            i === idx ? { ...r, sponsor: e.target.value } : r
+                          ),
+                        }))
+                      }
+                      className="rounded-full border-[1.5px] border-[#1E1E1E] bg-[#F7F7F7] px-gutter-md py-1 font-body text-body-sm"
+                    />
+                    <input
+                      type="text"
+                      aria-label="Raffle prize"
+                      value={raffle.prize}
+                      onChange={(e) =>
+                        applyDraft((d) => ({
+                          ...d,
+                          raffles: d.raffles.map((r, i) =>
+                            i === idx ? { ...r, prize: e.target.value } : r
+                          ),
+                        }))
+                      }
+                      className="rounded-full border-[1.5px] border-[#1E1E1E] bg-[#F7F7F7] px-gutter-md py-1 font-body text-body-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Tab 5: Raw JSON */}
+      {activeTab === 'raw' && (
+        <section className="rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-sm no-print">
+          <h2 className="font-headline text-title-md">Raw event.json</h2>
+          <textarea
+            aria-label="Raw event.json editor"
+            value={rawJson}
+            onChange={(e) => handleRawJsonChange(e.target.value)}
+            rows={20}
+            spellCheck={false}
+            className="w-full rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container p-gutter-md font-mono text-mono-sm focus:outline-none focus:ring-2 focus:ring-google-blue"
+          />
+        </section>
+      )}
+    </div>
+  );
+}
