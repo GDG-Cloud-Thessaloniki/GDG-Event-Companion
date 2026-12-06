@@ -12,7 +12,7 @@
   "themePreset": "devfest",
   "chapter": {
     "name": "GDG Cloud Thessaloniki",
-    "logoUrl": "./assets/2026-devfest.png",
+    "logoUrl": "./assets/gdg-cloud-thessaloniki.png",
     "description": "GDG Cloud Thessaloniki is an open community of developers, cloud architects, and tech enthusiasts in Northern Greece exploring Google Cloud, AI, and modern software engineering.",
     "socials": {
       "website": "https://gdg.community.dev/gdg-cloud-thessaloniki/",
