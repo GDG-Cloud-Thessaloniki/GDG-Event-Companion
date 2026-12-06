@@ -76,6 +76,7 @@ export interface EventData {
   chapterName: string;
   location: string;
   date: string;
+  timezone?: string;
   logoUrl?: string;
   themePreset: ThemePreset;
   info: EventInfo;

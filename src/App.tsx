@@ -297,6 +297,8 @@ export function App() {
           <OrganizerView
             event={event}
             hasPreviewDraft={Boolean(previewDraft)}
+            demoTime={demoTime}
+            onChangeDemoTime={handleChangeDemoTime}
             onExitOrganizer={() => navigateTab('schedule')}
             onPreviewLive={handlePreviewLive}
             onClearPreview={handleClearPreview}
@@ -307,7 +309,13 @@ export function App() {
             room={detailRoom}
             isLive={
               detailSession
-                ? isSessionLive(detailSession, event.date, now, demoTime)
+                ? isSessionLive(
+                    detailSession,
+                    event.date,
+                    now,
+                    demoTime,
+                    event.timezone || 'Europe/Athens'
+                  )
                 : false
             }
             isSaved={

@@ -5,6 +5,7 @@
   "chapterName": "GDG Cloud Thessaloniki",
   "location": "OK!Thess",
   "date": "2026-12-12",
+  "timezone": "Europe/Athens",
   "logoUrl": "./assets/logo.svg",
   "themePreset": "devfest",
   "info": {

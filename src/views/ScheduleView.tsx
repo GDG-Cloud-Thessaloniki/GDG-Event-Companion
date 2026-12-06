@@ -11,8 +11,9 @@ import {
   detectAgendaConflicts,
   formatDuration,
   formatEventDateLabel,
-  isSessionLive,
+  getSessionStatus,
   parseTimeToMinutes,
+  SessionStatusInfo,
 } from '../utils/time';
 import { SessionCard } from '../components/SessionCard';
 
@@ -69,6 +70,8 @@ export function ScheduleView({
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
 
   const isMultiRoom = event.rooms.length > 1;
+  const timezone = event.timezone || 'Europe/Athens';
+
   const roomMap = useMemo(
     () => new Map<string, Room>(event.rooms.map((r) => [r.id, r])),
     [event.rooms]
@@ -82,24 +85,31 @@ export function ScheduleView({
     [event.sessions]
   );
 
-  const liveSessionIds = useMemo(() => {
-    const ids = new Set<string>();
+  const sessionStatuses = useMemo(() => {
+    const map = new Map<string, SessionStatusInfo>();
     for (const s of sortedSessions) {
-      if (isSessionLive(s, event.date, now, demoTime)) {
-        ids.add(s.id);
-      }
+      map.set(s.id, getSessionStatus(s, event.date, now, demoTime, timezone));
     }
-    return ids;
-  }, [sortedSessions, event.date, now, demoTime]);
+    return map;
+  }, [sortedSessions, event.date, now, demoTime, timezone]);
+
+  const liveCount = useMemo(() => {
+    let count = 0;
+    sessionStatuses.forEach((st) => {
+      if (st.status === 'live') count += 1;
+    });
+    return count;
+  }, [sessionStatuses]);
 
   const filteredSessions = useMemo(() => {
     return sortedSessions.filter((session) => {
       if (isMultiRoom && selectedRoom !== 'all' && session.roomId !== selectedRoom) {
         return false;
       }
-      return matchesTypeFilter(session, typeFilter, liveSessionIds.has(session.id));
+      const isLive = sessionStatuses.get(session.id)?.status === 'live';
+      return matchesTypeFilter(session, typeFilter, isLive);
     });
-  }, [sortedSessions, isMultiRoom, selectedRoom, typeFilter, liveSessionIds]);
+  }, [sortedSessions, isMultiRoom, selectedRoom, typeFilter, sessionStatuses]);
 
   const savedSessions = useMemo(
     () => sortedSessions.filter((s) => savedSessionIds.includes(s.id)),
@@ -113,6 +123,13 @@ export function ScheduleView({
 
   const conflicts = useMemo(() => detectAgendaConflicts(savedSessions), [savedSessions]);
 
+  const handleJumpToLive = () => {
+    const liveEl = document.querySelector<HTMLElement>('[data-session-live="true"]');
+    if (liveEl) {
+      liveEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   const desktopGridCols =
     event.rooms.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3';
 
@@ -123,17 +140,22 @@ export function ScheduleView({
         <div>
           <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
             {formatEventDateLabel(event.date)}
+            {!isMultiRoom && event.rooms[0] ? ` • ${event.rooms[0].name}` : ''}
           </span>
           <h1 className="font-headline text-headline-lg-mobile md:text-display-lg text-light-on-canvas dark:text-dark-on-canvas mt-gutter-xs">
             Conference Schedule
           </h1>
         </div>
-        <div className="flex items-center gap-gutter-sm">
-          {liveSessionIds.size > 0 && (
-            <span className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle font-label text-label-sm">
-              <span className="w-2 h-2 rounded-full bg-google-red animate-pulse" aria-hidden="true" />
-              {liveSessionIds.size} Live
-            </span>
+        <div className="flex items-center gap-gutter-sm flex-wrap">
+          {liveCount > 0 && (
+            <button
+              type="button"
+              onClick={handleJumpToLive}
+              className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-google-blue bg-google-blue text-white font-label text-label-sm shadow-[2px_2px_0px_#1E1E1E] dark:shadow-none hover:opacity-95 transition-opacity"
+            >
+              <span className="w-2 h-2 rounded-full bg-white animate-pulse" aria-hidden="true" />
+              <span>Jump to Live ({liveCount})</span>
+            </button>
           )}
           <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
             &lt;{event.rooms.length} {event.rooms.length === 1 ? 'track' : 'tracks'} /&gt;
@@ -199,8 +221,8 @@ export function ScheduleView({
                 className={`inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline whitespace-nowrap transition-colors duration-state-change ease-state-change font-label text-label-sm ${
                   chip.id === 'live'
                     ? active
-                      ? 'bg-google-red text-white'
-                      : 'bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle'
+                      ? 'bg-google-blue text-white border-google-blue'
+                      : 'bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main'
                     : active
                     ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
                     : 'bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface'
@@ -208,7 +230,7 @@ export function ScheduleView({
               >
                 {chip.dot && (
                   <span
-                    className={`w-2 h-2 rounded-full ${active ? 'bg-white' : 'bg-google-red'}`}
+                    className={`w-2 h-2 rounded-full ${active ? 'bg-white' : 'bg-google-blue'}`}
                     aria-hidden="true"
                   />
                 )}
@@ -248,17 +270,23 @@ export function ScheduleView({
             <>
               {/* Mobile/Small Tablet: Unified chronological timeline */}
               <div className="flex flex-col gap-gutter-md md:hidden">
-                {filteredSessions.map((session) => (
-                  <SessionCard
-                    key={session.id}
-                    session={session}
-                    room={roomMap.get(session.roomId)}
-                    isLive={liveSessionIds.has(session.id)}
-                    isSaved={savedSessionIds.includes(session.id)}
-                    onToggleSave={onToggleSave}
-                    onSelect={onSelectSession}
-                  />
-                ))}
+                {filteredSessions.map((session) => {
+                  const st = sessionStatuses.get(session.id);
+                  return (
+                    <SessionCard
+                      key={session.id}
+                      session={session}
+                      room={roomMap.get(session.roomId)}
+                      isLive={st?.status === 'live'}
+                      timeStatus={st?.status}
+                      remainingMinutes={st?.remainingMinutes}
+                      progressPercent={st?.progressPercent}
+                      isSaved={savedSessionIds.includes(session.id)}
+                      onToggleSave={onToggleSave}
+                      onSelect={onSelectSession}
+                    />
+                  );
+                })}
               </div>
 
               {/* Desktop: Side-by-side multi-track columns */}
@@ -285,18 +313,24 @@ export function ScheduleView({
                           No matching sessions in this room
                         </div>
                       ) : (
-                        roomSessions.map((session) => (
-                          <SessionCard
-                            key={session.id}
-                            session={session}
-                            room={room}
-                            isLive={liveSessionIds.has(session.id)}
-                            isSaved={savedSessionIds.includes(session.id)}
-                            onToggleSave={onToggleSave}
-                            onSelect={onSelectSession}
-                            showRoomBadge={false}
-                          />
-                        ))
+                        roomSessions.map((session) => {
+                          const st = sessionStatuses.get(session.id);
+                          return (
+                            <SessionCard
+                              key={session.id}
+                              session={session}
+                              room={room}
+                              isLive={st?.status === 'live'}
+                              timeStatus={st?.status}
+                              remainingMinutes={st?.remainingMinutes}
+                              progressPercent={st?.progressPercent}
+                              isSaved={savedSessionIds.includes(session.id)}
+                              onToggleSave={onToggleSave}
+                              onSelect={onSelectSession}
+                              showRoomBadge={false}
+                            />
+                          );
+                        })
                       )}
                     </div>
                   );
@@ -306,18 +340,24 @@ export function ScheduleView({
           ) : (
             /* Single-room or single-selected-room view */
             <div className="flex flex-col gap-gutter-md">
-              {filteredSessions.map((session) => (
-                <SessionCard
-                  key={session.id}
-                  session={session}
-                  room={roomMap.get(session.roomId)}
-                  isLive={liveSessionIds.has(session.id)}
-                  isSaved={savedSessionIds.includes(session.id)}
-                  onToggleSave={onToggleSave}
-                  onSelect={onSelectSession}
-                  showRoomBadge={isMultiRoom}
-                />
-              ))}
+              {filteredSessions.map((session) => {
+                const st = sessionStatuses.get(session.id);
+                return (
+                  <SessionCard
+                    key={session.id}
+                    session={session}
+                    room={roomMap.get(session.roomId)}
+                    isLive={st?.status === 'live'}
+                    timeStatus={st?.status}
+                    remainingMinutes={st?.remainingMinutes}
+                    progressPercent={st?.progressPercent}
+                    isSaved={savedSessionIds.includes(session.id)}
+                    onToggleSave={onToggleSave}
+                    onSelect={onSelectSession}
+                    showRoomBadge={isMultiRoom}
+                  />
+                );
+              })}
             </div>
           )}
         </div>

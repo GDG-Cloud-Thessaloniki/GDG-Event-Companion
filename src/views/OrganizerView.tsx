@@ -1,6 +1,7 @@
 import { ChangeEvent, useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import {
+  DemoTimeConfig,
   EventData,
   Raffle,
   Room,
@@ -15,6 +16,8 @@ import { generateFaviconDataUrl } from '../hooks/useDynamicFavicon';
 interface OrganizerViewProps {
   event: EventData;
   hasPreviewDraft: boolean;
+  demoTime: DemoTimeConfig;
+  onChangeDemoTime: (config: DemoTimeConfig) => void;
   onExitOrganizer: () => void;
   onPreviewLive: (draft: EventData) => void;
   onClearPreview: () => void;
@@ -83,6 +86,8 @@ export function validateEventSchema(raw: string): {
 export function OrganizerView({
   event,
   hasPreviewDraft,
+  demoTime,
+  onChangeDemoTime,
   onExitOrganizer,
   onPreviewLive,
   onClearPreview,
@@ -386,6 +391,49 @@ export function OrganizerView({
           </ul>
         )}
 
+        {/* Simulate Event Time Bar */}
+        <div className="flex items-center justify-between gap-gutter-sm flex-wrap px-gutter-md py-gutter-sm rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container">
+          <div className="flex items-center gap-gutter-sm flex-wrap">
+            <span className="font-mono text-mono-sm">Simulate Event Time:</span>
+            <button
+              type="button"
+              onClick={() => onChangeDemoTime({ ...demoTime, enabled: !demoTime.enabled })}
+              aria-pressed={demoTime.enabled}
+              className={`px-gutter-md py-0.5 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline font-label text-label-sm ${
+                demoTime.enabled
+                  ? 'bg-google-blue text-white border-google-blue'
+                  : 'bg-light-surface dark:bg-dark-surface'
+              }`}
+            >
+              {demoTime.enabled ? `ON (${demoTime.time})` : 'OFF'}
+            </button>
+            {demoTime.enabled && (
+              <>
+                <input
+                  type="time"
+                  aria-label="Simulated event time"
+                  value={demoTime.time}
+                  onChange={(e) => onChangeDemoTime({ enabled: true, time: e.target.value })}
+                  className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-sm py-0.5 font-mono text-mono-sm"
+                />
+                {['10:45', '11:30', '14:15', '18:10'].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => onChangeDemoTime({ enabled: true, time: preset })}
+                    className="px-gutter-sm py-0.5 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-mono text-mono-sm hover:bg-light-track-main dark:hover:bg-dark-track-main"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
+          <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Preview LIVE NOW &amp; progress bars before event day
+          </span>
+        </div>
+
         {/* Editor Tabs */}
         <div className="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pt-gutter-xs">
           {(
@@ -469,6 +517,16 @@ export function OrganizerView({
                 type="date"
                 value={draft.date}
                 onChange={(e) => applyDraft((d) => ({ ...d, date: e.target.value }))}
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-mono text-mono-sm"
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-label text-label-sm">
+              <span>Timezone (IANA)</span>
+              <input
+                type="text"
+                value={draft.timezone ?? 'Europe/Athens'}
+                onChange={(e) => applyDraft((d) => ({ ...d, timezone: e.target.value }))}
+                placeholder="Europe/Athens"
                 className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-mono text-mono-sm"
               />
             </label>

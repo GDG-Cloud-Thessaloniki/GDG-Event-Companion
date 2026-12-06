@@ -3,7 +3,7 @@ import { DemoTimeConfig, EventData, Room, Session } from '../types/event';
 import {
   detectAgendaConflicts,
   formatDuration,
-  isSessionLive,
+  getSessionStatus,
   parseTimeToMinutes,
 } from '../utils/time';
 import { downloadIcsFile } from '../utils/ics';
@@ -128,19 +128,31 @@ export function MyAgendaView({
         </section>
       ) : (
         <section aria-label="Bookmarked sessions" className="flex flex-col gap-gutter-md">
-          {savedSessions.map((session) => (
-            <SessionCard
-              key={session.id}
-              session={session}
-              room={roomMap.get(session.roomId)}
-              isLive={isSessionLive(session, event.date, now, demoTime)}
-              isSaved={true}
-              hasConflict={conflicts.conflictingIds.has(session.id)}
-              onToggleSave={onToggleSave}
-              onSelect={onSelectSession}
-              showRoomBadge={event.rooms.length > 1}
-            />
-          ))}
+          {savedSessions.map((session) => {
+            const st = getSessionStatus(
+              session,
+              event.date,
+              now,
+              demoTime,
+              event.timezone || 'Europe/Athens'
+            );
+            return (
+              <SessionCard
+                key={session.id}
+                session={session}
+                room={roomMap.get(session.roomId)}
+                isLive={st.status === 'live'}
+                timeStatus={st.status}
+                remainingMinutes={st.remainingMinutes}
+                progressPercent={st.progressPercent}
+                isSaved={true}
+                hasConflict={conflicts.conflictingIds.has(session.id)}
+                onToggleSave={onToggleSave}
+                onSelect={onSelectSession}
+                showRoomBadge={event.rooms.length > 1}
+              />
+            );
+          })}
         </section>
       )}
     </div>

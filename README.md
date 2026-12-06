@@ -4,6 +4,8 @@ A mobile-first, offline-ready Progressive Web App (PWA) for **Google Developer G
 
 Designed for **multi-branch GitHub Pages hosting** and **zero-code event customization** via `public/data/event.json`.
 
+> **Organizers & Chapter Leads:** Read the full step-by-step handbook in **[ORGANIZER_GUIDE.md](ORGANIZER_GUIDE.md)** (includes Git branching commands, `event.json` schema reference, speaker/logo setup, and `#/organizer` instructions).
+
 ---
 
 ## Features
