@@ -53,11 +53,14 @@ git merge main
 ### Configure GitHub Pages Deployment
 1. Open your repository on GitHub → **Settings → Pages**.
 2. Under **Build and deployment → Source**, select **GitHub Actions** *(never select "Deploy from a branch", or Vite's unbuilt `/src/main.tsx` will 404)*.
-3. Open **Settings → Environments → `github-pages`** and under **Deployment branches and tags**, select **All branches** (or **No restriction**) — or add `20*-*` — so your `YYYY-event-name` event branches are allowed to deploy (since `.github/workflows/deploy.yml` already excludes `dev`).
-4. Push to `main` or any `YYYY-event-name` branch (`20*-*`):
+3. Open **Settings → Environments → `github-pages`** and configure **Deployment branches and tags**:
+   - **Recommended for live events:** Select **Selected branches and tags** and add **`20*-*`** (or your specific active branch like **`2026-devfest`**), removing `main`. That way, pushing engine updates to `main` will **never** overwrite your live event site!
+   - **Alternative:** Select **All branches** / **No restriction** if you want both `main` and `20*-*` branches to deploy (whichever branch is pushed last becomes the live site).
+4. Push to your event branch (`20*-*`):
    ```bash
-   git push -u origin 2027-build-with-ai
+   git push -u origin 2026-devfest
    ```
+   *(You can also trigger a deploy manually anytime via **Actions → Deploy to GitHub Pages → Run workflow → Use workflow from: `2026-devfest`**.)*
    *(If pushing changes to `.github/workflows/deploy.yml` with a Personal Access Token, ensure the token has the **`workflow`** scope, or push via SSH.)*
 
 ---
