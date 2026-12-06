@@ -4,11 +4,20 @@ export type SessionType = 'talk' | 'workshop' | 'keynote' | 'break' | 'raffle';
 
 export type RoomColorToken = 'main' | 'workshop' | 'break' | 'raffle';
 
+export interface SpeakerSocials {
+  github?: string;
+  linkedin?: string;
+  x?: string;
+  website?: string;
+}
+
 export interface Speaker {
   name: string;
   role: string;
   company: string;
   avatarUrl?: string;
+  bio?: string;
+  socials?: SpeakerSocials;
 }
 
 export interface Room {
@@ -67,6 +76,7 @@ export interface EventData {
   chapterName: string;
   location: string;
   date: string;
+  logoUrl?: string;
   themePreset: ThemePreset;
   info: EventInfo;
   rooms: Room[];

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 44" fill="none">
+  <rect x="2" y="2" width="40" height="40" rx="10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2.5"/>
+  <path d="M14 14L24 22L14 30" stroke="#4285F4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 14L32 22L22 30" stroke="#34A853" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="58" cy="14" r="5" fill="#4285F4" stroke="#1E1E1E" stroke-width="1.5"/>
+  <circle cx="72" cy="14" r="5" fill="#EA4335" stroke="#1E1E1E" stroke-width="1.5"/>
+  <circle cx="86" cy="14" r="5" fill="#F9AB00" stroke="#1E1E1E" stroke-width="1.5"/>
+  <circle cx="100" cy="14" r="5" fill="#34A853" stroke="#1E1E1E" stroke-width="1.5"/>
+  <text x="53" y="34" font-family="monospace" font-weight="700" font-size="14" fill="#1E1E1E">GDG // 26</text>
+</svg>

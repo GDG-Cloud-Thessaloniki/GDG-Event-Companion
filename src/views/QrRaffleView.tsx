@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
-import jsQR from 'jsqr';
+import { Html5Qrcode } from 'html5-qrcode';
 import { EventData, RaffleEntry } from '../types/event';
 
 interface QrRaffleViewProps {
@@ -8,89 +8,66 @@ interface QrRaffleViewProps {
   onRedeemCode: (rawCode: string) => { ok: boolean; message: string };
 }
 
+const SCANNER_ELEMENT_ID = 'gdg-qr-reader';
+
 export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps) {
   const [manualCode, setManualCode] = useState('');
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
 
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const rafRef = useRef<number | null>(null);
+  const scannerRef = useRef<Html5Qrcode | null>(null);
 
-  const stopCamera = useCallback(() => {
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
+  const stopCamera = useCallback(async () => {
+    const scanner = scannerRef.current;
+    if (scanner) {
+      try {
+        if (scanner.isScanning) {
+          await scanner.stop();
+        }
+        scanner.clear();
+      } catch {
+        // Ignore cleanup errors
+      }
+      scannerRef.current = null;
     }
     setCameraActive(false);
   }, []);
 
   useEffect(() => {
-    return () => stopCamera();
+    return () => {
+      void stopCamera();
+    };
   }, [stopCamera]);
 
   const startCamera = async () => {
     setCameraError(null);
     setFeedback(null);
 
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setCameraError('Camera API is unavailable in this browser. Use the manual code input below.');
-      return;
-    }
-
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-        audio: false,
-      });
-      streamRef.current = stream;
+      const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID);
+      scannerRef.current = scanner;
       setCameraActive(true);
 
-      requestAnimationFrame(() => {
-        const video = videoRef.current;
-        if (!video) return;
-        video.srcObject = stream;
-        video.play().catch(() => {});
-
-        const scanFrame = () => {
-          const v = videoRef.current;
-          const canvas = canvasRef.current;
-          if (!v || !canvas || !streamRef.current) return;
-
-          if (v.readyState === v.HAVE_ENOUGH_DATA) {
-            canvas.width = v.videoWidth;
-            canvas.height = v.videoHeight;
-            const ctx = canvas.getContext('2d', { willReadFrequently: true });
-            if (ctx) {
-              ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
-              const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-              const decoded = jsQR(imageData.data, imageData.width, imageData.height, {
-                inversionAttempts: 'dontInvert',
-              });
-              if (decoded && decoded.data) {
-                const res = onRedeemCode(decoded.data);
-                setFeedback(res);
-                if (res.ok) {
-                  stopCamera();
-                  return;
-                }
-              }
-            }
+      await scanner.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 180, height: 180 } },
+        (decodedText) => {
+          const res = onRedeemCode(decodedText);
+          setFeedback(res);
+          if (res.ok) {
+            void stopCamera();
           }
-          rafRef.current = requestAnimationFrame(scanFrame);
-        };
-
-        rafRef.current = requestAnimationFrame(scanFrame);
-      });
+        },
+        () => {
+          // Ignore per-frame decode misses
+        }
+      );
     } catch {
-      setCameraError('Camera permission denied or no camera found. Use the manual code input below.');
-      stopCamera();
+      setCameraError(
+        'Camera permission denied or no camera available. Use the manual code input below.'
+      );
+      await stopCamera();
     }
   };
 
@@ -127,34 +104,29 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
 
         {/* Camera Viewfinder with Google 4-Color Corner Brackets */}
         <div className="relative w-60 h-60 rounded-xl bg-dark-canvas overflow-hidden flex flex-col items-center justify-center">
-          {cameraActive && (
-            <video
-              ref={videoRef}
-              playsInline
-              muted
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-          )}
-          <canvas ref={canvasRef} className="hidden" />
+          <div
+            id={SCANNER_ELEMENT_ID}
+            className={`absolute inset-0 w-full h-full ${cameraActive ? 'block' : 'hidden'}`}
+          />
 
           {/* Top-Left Blue */}
           <span
-            className="absolute top-3 left-3 w-8 h-8 border-t-4 border-l-4 border-google-blue rounded-tl-md z-10"
+            className="absolute top-3 left-3 w-8 h-8 border-t-4 border-l-4 border-google-blue rounded-tl-md z-10 pointer-events-none"
             aria-hidden="true"
           />
           {/* Top-Right Red */}
           <span
-            className="absolute top-3 right-3 w-8 h-8 border-t-4 border-r-4 border-google-red rounded-tr-md z-10"
+            className="absolute top-3 right-3 w-8 h-8 border-t-4 border-r-4 border-google-red rounded-tr-md z-10 pointer-events-none"
             aria-hidden="true"
           />
           {/* Bottom-Left Yellow */}
           <span
-            className="absolute bottom-3 left-3 w-8 h-8 border-b-4 border-l-4 border-google-yellow rounded-bl-md z-10"
+            className="absolute bottom-3 left-3 w-8 h-8 border-b-4 border-l-4 border-google-yellow rounded-bl-md z-10 pointer-events-none"
             aria-hidden="true"
           />
           {/* Bottom-Right Green */}
           <span
-            className="absolute bottom-3 right-3 w-8 h-8 border-b-4 border-r-4 border-google-green rounded-br-md z-10"
+            className="absolute bottom-3 right-3 w-8 h-8 border-b-4 border-r-4 border-google-green rounded-br-md z-10 pointer-events-none"
             aria-hidden="true"
           />
 
@@ -172,7 +144,7 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
 
         <button
           type="button"
-          onClick={cameraActive ? stopCamera : startCamera}
+          onClick={() => (cameraActive ? void stopCamera() : void startCamera())}
           className={`inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline font-label text-label-lg transition-colors duration-state-change ${
             cameraActive
               ? 'bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle'

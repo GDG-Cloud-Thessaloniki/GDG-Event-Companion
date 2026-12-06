@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { AppTab, DemoTimeConfig, EventData } from '../types/event';
 import { ThemeMode } from '../hooks/useTheme';
 
@@ -29,7 +30,7 @@ export function Header({
   demoTime,
   onOpenInfo,
 }: HeaderProps) {
-  const isBuildWithAi = event.themePreset === 'build-with-ai';
+  const [logoError, setLogoError] = useState(false);
 
   return (
     <header className="sticky top-0 z-30 bg-light-canvas dark:bg-dark-canvas border-b-[1.5px] border-light-outline dark:border-dark-outline px-gutter-lg md:px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-sm no-print">
@@ -37,22 +38,37 @@ export function Header({
         <button
           type="button"
           onClick={() => onTabChange('schedule')}
-          className="font-display text-title-md md:text-headline-lg text-light-on-canvas dark:text-dark-on-canvas truncate text-left"
+          className="flex items-center gap-gutter-sm text-left min-w-0"
         >
-          <span className={isBuildWithAi ? 'font-mono text-google-blue' : 'font-mono text-google-blue'}>
-            {'{'}
-          </span>{' '}
-          {event.eventName}{' '}
-          <span className={isBuildWithAi ? 'font-mono text-google-yellow' : 'font-mono text-google-green'}>
-            {'}'}
-          </span>
+          {event.logoUrl && !logoError ? (
+            <img
+              src={event.logoUrl}
+              alt={`${event.chapterName} ${event.eventName} logo`}
+              onError={() => setLogoError(true)}
+              className="max-h-[36px] md:max-h-[44px] w-auto object-contain rounded-sm shrink-0"
+            />
+          ) : (
+            <span className="font-display text-title-md md:text-headline-lg text-light-on-canvas dark:text-dark-on-canvas truncate">
+              <span className="font-mono text-google-blue">{'{'}</span> {event.eventName}{' '}
+              <span className="font-mono text-google-green">{'}'}</span>
+            </span>
+          )}
+
+          <div className="hidden sm:flex flex-col leading-tight min-w-0">
+            <span className="font-display text-label-lg text-light-on-canvas dark:text-dark-on-canvas truncate">
+              {event.eventName} {event.eventYear}
+            </span>
+            <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+              {event.chapterName}
+            </span>
+          </div>
         </button>
 
-        <span className="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface truncate max-w-[160px] sm:max-w-none">
+        <span className="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface truncate max-w-[140px] sm:max-w-none">
           {event.location}
         </span>
 
-        <span className="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break tabular-nums">
+        <span className="sm:hidden font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break tabular-nums">
           {event.eventYear}
         </span>
 

@@ -1,23 +1,41 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppTab, DemoTimeConfig, RaffleEntry, Session } from './types/event';
 import { useEventData } from './hooks/useEventData';
 import { useTheme } from './hooks/useTheme';
+import { useDynamicFavicon } from './hooks/useDynamicFavicon';
 import { getNamespacedKey, readStorage, writeStorage } from './utils/storage';
 import { isSessionLive } from './utils/time';
 import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
-import { SessionDetailModal } from './components/SessionDetailModal';
 import { ScheduleView } from './views/ScheduleView';
 import { MyAgendaView } from './views/MyAgendaView';
 import { QrRaffleView } from './views/QrRaffleView';
 import { InfoView } from './views/InfoView';
+import { SessionDetailView } from './views/SessionDetailView';
+
+interface HashRoute {
+  tab: AppTab;
+  sessionId: string | null;
+}
+
+function parseHashRoute(): HashRoute {
+  const hash = window.location.hash.replace(/^#/, '');
+  if (hash.startsWith('/session/')) {
+    const id = decodeURIComponent(hash.slice('/session/'.length));
+    return { tab: 'schedule', sessionId: id || null };
+  }
+  if (hash === '/agenda') return { tab: 'agenda', sessionId: null };
+  if (hash === '/raffle') return { tab: 'raffle', sessionId: null };
+  if (hash === '/info') return { tab: 'info', sessionId: null };
+  return { tab: 'schedule', sessionId: null };
+}
 
 export function App() {
   const { event, loading, error, reload } = useEventData();
   const { theme, toggleTheme } = useTheme(event?.eventId);
+  useDynamicFavicon(event);
 
-  const [activeTab, setActiveTab] = useState<AppTab>('schedule');
-  const [selectedSession, setSelectedSession] = useState<Session | null>(null);
+  const [route, setRoute] = useState<HashRoute>(() => parseHashRoute());
   const [now, setNow] = useState<Date>(() => new Date());
 
   const [savedSessionIds, setSavedSessionIds] = useState<string[]>([]);
@@ -27,11 +45,39 @@ export function App() {
     time: '11:30',
   });
 
+  useEffect(() => {
+    const onHashChange = () => {
+      setRoute(parseHashRoute());
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const navigateTab = useCallback((tab: AppTab) => {
+    const nextHash = tab === 'schedule' ? '#/' : `#/${tab}`;
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    } else {
+      setRoute({ tab, sessionId: null });
+    }
+  }, []);
+
+  const navigateSession = useCallback((session: Session) => {
+    window.location.hash = `#/session/${encodeURIComponent(session.id)}`;
+  }, []);
+
+  const navigateBackFromSession = useCallback(() => {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      navigateTab('schedule');
+    }
+  }, [navigateTab]);
+
   // Load namespaced state once event.json is loaded
   useEffect(() => {
     if (!event) return;
-    document.title = `${event.eventName} ${event.eventYear} — ${event.chapterName}`;
-
     setSavedSessionIds(readStorage<string[]>(getNamespacedKey(event.eventId, 'agenda'), []));
     setRaffleEntries(readStorage<RaffleEntry[]>(getNamespacedKey(event.eventId, 'raffles'), []));
     setDemoTime(
@@ -158,63 +204,85 @@ export function App() {
     );
   }
 
-  const selectedRoom = selectedSession
-    ? event.rooms.find((r) => r.id === selectedSession.roomId)
+  const detailSession = route.sessionId
+    ? event.sessions.find((s) => s.id === route.sessionId) ?? null
+    : null;
+  const detailRoom = detailSession
+    ? event.rooms.find((r) => r.id === detailSession.roomId)
     : undefined;
 
   return (
     <div className="min-h-screen flex flex-col bg-light-canvas dark:bg-dark-canvas text-light-on-canvas dark:text-dark-on-canvas">
       <Header
         event={event}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
+        activeTab={route.tab}
+        onTabChange={navigateTab}
         theme={theme}
         onToggleTheme={toggleTheme}
         agendaCount={savedSessionIds.length}
         demoTime={demoTime}
-        onOpenInfo={() => setActiveTab('info')}
+        onOpenInfo={() => navigateTab('info')}
       />
 
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-gutter-lg md:px-gutter-xl pt-gutter-lg md:pt-gutter-xl pb-24 md:pb-12">
-        {activeTab === 'schedule' && (
-          <ScheduleView
-            event={event}
-            now={now}
-            demoTime={demoTime}
-            savedSessionIds={savedSessionIds}
-            raffleEntries={raffleEntries}
+        {route.sessionId ? (
+          <SessionDetailView
+            session={detailSession}
+            room={detailRoom}
+            isLive={
+              detailSession
+                ? isSessionLive(detailSession, event.date, now, demoTime)
+                : false
+            }
+            isSaved={
+              detailSession ? savedSessionIds.includes(detailSession.id) : false
+            }
+            onBack={navigateBackFromSession}
             onToggleSave={handleToggleSave}
-            onSelectSession={setSelectedSession}
-            onNavigateTab={setActiveTab}
           />
-        )}
+        ) : (
+          <>
+            {route.tab === 'schedule' && (
+              <ScheduleView
+                event={event}
+                now={now}
+                demoTime={demoTime}
+                savedSessionIds={savedSessionIds}
+                raffleEntries={raffleEntries}
+                onToggleSave={handleToggleSave}
+                onSelectSession={navigateSession}
+                onNavigateTab={navigateTab}
+              />
+            )}
 
-        {activeTab === 'agenda' && (
-          <MyAgendaView
-            event={event}
-            now={now}
-            demoTime={demoTime}
-            savedSessionIds={savedSessionIds}
-            onToggleSave={handleToggleSave}
-            onSelectSession={setSelectedSession}
-            onBrowseSchedule={() => setActiveTab('schedule')}
-          />
-        )}
+            {route.tab === 'agenda' && (
+              <MyAgendaView
+                event={event}
+                now={now}
+                demoTime={demoTime}
+                savedSessionIds={savedSessionIds}
+                onToggleSave={handleToggleSave}
+                onSelectSession={navigateSession}
+                onBrowseSchedule={() => navigateTab('schedule')}
+              />
+            )}
 
-        {activeTab === 'raffle' && (
-          <QrRaffleView
-            event={event}
-            entries={raffleEntries}
-            onRedeemCode={handleRedeemCode}
-          />
-        )}
+            {route.tab === 'raffle' && (
+              <QrRaffleView
+                event={event}
+                entries={raffleEntries}
+                onRedeemCode={handleRedeemCode}
+              />
+            )}
 
-        {activeTab === 'info' && (
-          <InfoView
-            event={event}
-            demoTime={demoTime}
-            onChangeDemoTime={handleChangeDemoTime}
-          />
+            {route.tab === 'info' && (
+              <InfoView
+                event={event}
+                demoTime={demoTime}
+                onChangeDemoTime={handleChangeDemoTime}
+              />
+            )}
+          </>
         )}
       </main>
 
@@ -238,25 +306,10 @@ export function App() {
       </footer>
 
       <BottomNav
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
+        activeTab={route.tab}
+        onTabChange={navigateTab}
         agendaCount={savedSessionIds.length}
         raffleCount={raffleEntries.length}
-      />
-
-      <SessionDetailModal
-        session={selectedSession}
-        room={selectedRoom}
-        isLive={
-          selectedSession
-            ? isSessionLive(selectedSession, event.date, now, demoTime)
-            : false
-        }
-        isSaved={
-          selectedSession ? savedSessionIds.includes(selectedSession.id) : false
-        }
-        onClose={() => setSelectedSession(null)}
-        onToggleSave={handleToggleSave}
       />
     </div>
   );

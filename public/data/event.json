@@ -5,6 +5,7 @@
   "chapterName": "GDG Cloud Thessaloniki",
   "location": "OK!Thess",
   "date": "2026-12-12",
+  "logoUrl": "./assets/logo.svg",
   "themePreset": "devfest",
   "info": {
     "description": "DevFest 2026 by GDG Cloud Thessaloniki brings together developers, cloud architects, AI engineers, and students for a full day of talks, hands-on labs, and community networking at OK!Thess.",
@@ -85,10 +86,15 @@
           "name": "Dimitris Alexiou",
           "role": "GDG Cloud Lead",
           "company": "GDG Cloud Thessaloniki",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Dimitris leads GDG Cloud Thessaloniki and works as a Principal Cloud Architect helping European engineering teams adopt Kubernetes, serverless runtimes, and production generative AI.",
+          "socials": {
+            "github": "https://github.com/gdg-cloud-thessaloniki",
+            "linkedin": "https://linkedin.com"
+          }
         }
       ],
-      "abstract": "Kick off DevFest 2026! We explore how open-weights models, Gemini agentic workflows, and serverless Cloud Run architectures are reshaping software engineering in Northern Greece and beyond.",
+      "abstract": "Kick off DevFest 2026! We explore how open-weights models, Gemini agentic workflows, and serverless Cloud Run architectures are reshaping software engineering in Northern Greece and beyond.\n\nYou will leave with a clear mental model of what changed in 2026 across Google Cloud, open AI tooling, and developer productivity.",
       "tags": ["Keynote", "Cloud", "AI"]
     },
     {
@@ -104,10 +110,16 @@
           "name": "Eleni Papadopoulou",
           "role": "GDE AI & Cloud",
           "company": "Aegean AI Labs",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Eleni is a Google Developer Expert in AI & Cloud and co-founder of Aegean AI Labs. She specializes in multi-agent orchestration, evaluation pipelines, and reliable LLM tooling.",
+          "socials": {
+            "github": "https://github.com",
+            "x": "https://x.com",
+            "website": "https://developers.google.com"
+          }
         }
       ],
-      "abstract": "Move beyond single-turn prompts. Learn how to design multi-step tool-calling agents with structured outputs, human-in-the-loop checkpoints, and production observability on Vertex AI.",
+      "abstract": "Move beyond single-turn prompts. Learn how to design multi-step tool-calling agents with structured outputs, human-in-the-loop checkpoints, and production observability on Vertex AI.\n\nWe will walk through real failure modes, retry policies, and cost-latency trade-offs in agentic systems.",
       "tags": ["Gemini", "Agents", "Vertex AI"]
     },
     {
@@ -123,7 +135,12 @@
           "name": "Maria Konstantinou",
           "role": "ML Engineer",
           "company": "Thessaloniki ML Collective",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Maria is a Machine Learning Engineer focused on parameter-efficient fine-tuning, model quantization, and running open-weights models on consumer hardware.",
+          "socials": {
+            "github": "https://github.com",
+            "linkedin": "https://linkedin.com"
+          }
         }
       ],
       "abstract": "Bring your laptop! In this 90-minute lab we prepare a domain-specific dataset, run QLoRA fine-tuning on Gemma 3, evaluate outputs, and export quantized weights for local inference.",
@@ -142,7 +159,12 @@
           "name": "Sofia Karagianni",
           "role": "Senior Mobile Engineer",
           "company": "Skyline Apps",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Sofia has been building cross-platform mobile apps since Flutter 1.0, focusing on custom shaders, animations, and buttery-smooth 120fps rendering.",
+          "socials": {
+            "github": "https://github.com",
+            "x": "https://x.com"
+          }
         }
       ],
       "abstract": "Deep dive into Flutter's Impeller rendering engine, custom fragment shaders, adaptive Material layouts, and profiling frame budgets on real mobile devices.",
@@ -161,7 +183,12 @@
           "name": "Nikos Georgiou",
           "role": "Staff Platform Engineer",
           "company": "CloudScale EU",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Nikos designs high-availability Kubernetes platforms across multi-region Google Cloud clusters and contributes to CNCF observability tooling.",
+          "socials": {
+            "github": "https://github.com",
+            "linkedin": "https://linkedin.com"
+          }
         }
       ],
       "abstract": "From graceful SIGTERM handling and PodDisruptionBudgets to progressive Gateway API traffic splitting—practical patterns to ship 50 times a day without dropping a single request.",
@@ -192,7 +219,12 @@
           "name": "Kostas Dimitriou",
           "role": "Web Platform Architect",
           "company": "NorthWeb Studio",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Kostas builds client-side web applications powered by WebAssembly, WebGPU, and modern browser APIs with a focus on offline-first performance.",
+          "socials": {
+            "github": "https://github.com",
+            "website": "https://web.dev"
+          }
         }
       ],
       "abstract": "Run multimodal models directly in the browser with zero backend latency using WebGPU, Transformers.js, and Chrome's built-in Prompt API.",
@@ -211,7 +243,11 @@
           "name": "Ioannis Petridis",
           "role": "Cloud Architect",
           "company": "Hellenic Cloud Partners",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Ioannis specializes in serverless compute, container optimization, and cost-efficient GPU inference on Google Cloud Run.",
+          "socials": {
+            "linkedin": "https://linkedin.com"
+          }
         }
       ],
       "abstract": "Deploy a containerized open-weights inference service on Cloud Run with NVIDIA L4 GPUs, configure scale-to-zero concurrency, and benchmark cold-start times.",
@@ -230,7 +266,12 @@
           "name": "Christina Vasileiou",
           "role": "Frontend Tech Lead",
           "company": "PixelCraft",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Christina leads frontend architecture at PixelCraft, mentoring teams on Angular Signals, design systems, and web accessibility.",
+          "socials": {
+            "github": "https://github.com",
+            "x": "https://x.com"
+          }
         }
       ],
       "abstract": "Build ultra-fast zoneless Angular applications using fine-grained Signals, linkedSignal, resource APIs, and incremental hydration.",
@@ -249,7 +290,11 @@
           "name": "Alexandros Makris",
           "role": "Security & Cloud Lead",
           "company": "SecOps GR",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Alexandros helps regulated fintech and SaaS companies automate cloud compliance with Terraform, Open Policy Agent, and Google Cloud IAM.",
+          "socials": {
+            "linkedin": "https://linkedin.com"
+          }
         }
       ],
       "abstract": "How to enforce organization-wide security guardrails with Open Policy Agent, Terraform Cloud Foundation Fabric, and automated drift detection.",
@@ -280,7 +325,12 @@
           "name": "Georgia Nikolaidou",
           "role": "Developer Advocate",
           "company": "Firebase Community",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Georgia builds full-stack TypeScript and Firebase applications and loves teaching developers how to ship AI features with strong evaluation suites.",
+          "socials": {
+            "github": "https://github.com",
+            "x": "https://x.com"
+          }
         }
       ],
       "abstract": "Build, evaluate, and trace AI-powered TypeScript backends with Firebase Genkit, vector search in Firestore, and real-time streaming UIs.",
@@ -299,19 +349,25 @@
           "name": "Dimitris Alexiou",
           "role": "GDG Cloud Lead",
           "company": "GDG Cloud Thessaloniki",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Principal Cloud Architect & GDG Cloud Thessaloniki Lead.",
+          "socials": { "linkedin": "https://linkedin.com" }
         },
         {
           "name": "Eleni Papadopoulou",
           "role": "GDE AI & Cloud",
           "company": "Aegean AI Labs",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Google Developer Expert in AI & Cloud and co-founder of Aegean AI Labs.",
+          "socials": { "x": "https://x.com" }
         },
         {
           "name": "Nikos Georgiou",
           "role": "Staff Platform Engineer",
           "company": "CloudScale EU",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "Staff Platform Engineer & CNCF contributor.",
+          "socials": { "github": "https://github.com" }
         }
       ],
       "abstract": "An open candid conversation with local engineers, GDEs, and tech leads on remote engineering, contributing to open source, and growing Thessaloniki's tech ecosystem.",
@@ -330,7 +386,9 @@
           "name": "Maria Konstantinou",
           "role": "Community & Sponsors Lead",
           "company": "GDG Cloud Thessaloniki",
-          "avatarUrl": ""
+          "avatarUrl": "",
+          "bio": "ML Engineer and Community & Sponsors Lead at GDG Cloud Thessaloniki.",
+          "socials": { "linkedin": "https://linkedin.com" }
         }
       ],
       "abstract": "Make sure you've scanned your booth QR codes! We wrap up the conference, thank our volunteers and sponsors, and draw the winning ticket numbers live on stage.",
