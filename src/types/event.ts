@@ -4,6 +4,8 @@ export type SessionType = 'talk' | 'workshop' | 'keynote' | 'break' | 'raffle';
 
 export type RoomColorToken = 'main' | 'workshop' | 'break' | 'raffle';
 
+export type ActivityType = 'raffle' | 'quiz';
+
 export interface SpeakerSocials {
   github?: string;
   linkedin?: string;
@@ -40,13 +42,26 @@ export interface Session {
   tags: string[];
 }
 
+export interface Activity {
+  id: string;
+  code: string;
+  type: ActivityType;
+  title: string;
+  sponsor: string;
+  prize: string;
+  formUrl?: string;
+  drawTime?: string;
+  status: 'active' | 'completed';
+}
+
 export interface Raffle {
   id: string;
   code: string;
   title: string;
   sponsor: string;
   prize: string;
-  drawTime: string;
+  drawTime?: string;
+  formUrl?: string;
   status: 'active' | 'completed';
 }
 
@@ -99,23 +114,47 @@ export interface EventData {
   info: EventInfo;
   rooms: Room[];
   sessions: Session[];
-  raffles: Raffle[];
+  activities?: Activity[];
+  raffles?: Raffle[];
 }
 
-export interface RaffleEntry {
+export interface ParticipationEntry {
   id: string;
   ticketId: string;
+  activityId: string;
   code: string;
+  type: ActivityType;
   title: string;
   sponsor: string;
   prize: string;
+  formUrl?: string;
   scannedAt: string;
   status: 'active' | 'completed';
 }
 
-export type AppTab = 'schedule' | 'speakers' | 'agenda' | 'raffle' | 'info';
+export type AppTab = 'schedule' | 'speakers' | 'agenda' | 'engage' | 'info';
 
 export interface DemoTimeConfig {
   enabled: boolean;
   time: string; // HH:MM
+}
+
+export function getEventActivities(event: EventData): Activity[] {
+  if (Array.isArray(event.activities)) {
+    return event.activities;
+  }
+  if (Array.isArray(event.raffles)) {
+    return event.raffles.map((r) => ({
+      id: r.id,
+      code: r.code,
+      type: 'raffle' as const,
+      title: r.title,
+      sponsor: r.sponsor,
+      prize: r.prize,
+      formUrl: r.formUrl,
+      drawTime: r.drawTime,
+      status: r.status,
+    }));
+  }
+  return [];
 }

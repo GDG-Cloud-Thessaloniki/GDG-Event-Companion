@@ -35,8 +35,8 @@ const TABS: {
       'bg-light-track-workshop dark:bg-dark-track-workshop text-light-on-track-workshop dark:text-dark-on-track-workshop',
   },
   {
-    id: 'raffle',
-    label: 'QR Raffle',
+    id: 'engage',
+    label: 'Engage',
     icon: 'qr_code_scanner',
     activeBg:
       'bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle',
@@ -60,7 +60,7 @@ export function BottomNav({ activeTab, onTabChange, agendaCount, raffleCount }: 
         {TABS.map((tab) => {
           const isActive = activeTab === tab.id;
           const badgeCount =
-            tab.id === 'agenda' ? agendaCount : tab.id === 'raffle' ? raffleCount : 0;
+            tab.id === 'agenda' ? agendaCount : tab.id === 'engage' ? raffleCount : 0;
 
           return (
             <li key={tab.id}>

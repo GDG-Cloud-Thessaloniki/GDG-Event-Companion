@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AppTab, DemoTimeConfig, EventData, RaffleEntry, Session } from './types/event';
+import {
+  AppTab,
+  DemoTimeConfig,
+  EventData,
+  getEventActivities,
+  ParticipationEntry,
+  Session,
+} from './types/event';
 import { useEventData } from './hooks/useEventData';
 import { useTheme } from './hooks/useTheme';
 import { useDynamicFavicon } from './hooks/useDynamicFavicon';
@@ -9,7 +16,7 @@ import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
 import { ScheduleView } from './views/ScheduleView';
 import { MyAgendaView } from './views/MyAgendaView';
-import { QrRaffleView } from './views/QrRaffleView';
+import { EngageView } from './views/EngageView';
 import { InfoView } from './views/InfoView';
 import { SessionDetailView } from './views/SessionDetailView';
 import { OrganizerView } from './views/OrganizerView';
@@ -34,7 +41,9 @@ function parseHashRoute(): HashRoute {
   }
   if (hash === '/speakers') return { tab: 'speakers', sessionId: null, isOrganizer: false };
   if (hash === '/agenda') return { tab: 'agenda', sessionId: null, isOrganizer: false };
-  if (hash === '/raffle') return { tab: 'raffle', sessionId: null, isOrganizer: false };
+  if (hash === '/engage' || hash === '/raffle') {
+    return { tab: 'engage', sessionId: null, isOrganizer: false };
+  }
   if (hash === '/info') return { tab: 'info', sessionId: null, isOrganizer: false };
   return { tab: 'schedule', sessionId: null, isOrganizer: false };
 }
@@ -62,7 +71,7 @@ export function App() {
   const [now, setNow] = useState<Date>(() => new Date());
 
   const [savedSessionIds, setSavedSessionIds] = useState<string[]>([]);
-  const [raffleEntries, setRaffleEntries] = useState<RaffleEntry[]>([]);
+  const [participations, setParticipations] = useState<ParticipationEntry[]>([]);
   const [demoTime, setDemoTime] = useState<DemoTimeConfig>({
     enabled: false,
     time: '11:30',
@@ -131,7 +140,12 @@ export function App() {
   useEffect(() => {
     if (!event) return;
     setSavedSessionIds(readStorage<string[]>(getNamespacedKey(event.eventId, 'agenda'), []));
-    setRaffleEntries(readStorage<RaffleEntry[]>(getNamespacedKey(event.eventId, 'raffles'), []));
+    setParticipations(
+      readStorage<ParticipationEntry[]>(
+        getNamespacedKey(event.eventId, 'participations'),
+        []
+      )
+    );
     setDemoTime(
       readStorage<DemoTimeConfig>(getNamespacedKey(event.eventId, 'demo_time'), {
         enabled: false,
@@ -164,33 +178,48 @@ export function App() {
     }
   };
 
-  const handleRedeemCode = (rawCode: string): { ok: boolean; message: string } => {
+  const handleRedeemCode = (
+    rawInput: string
+  ): { ok: boolean; message: string; entry?: ParticipationEntry } => {
     if (!event) {
       return { ok: false, message: 'Event data is still loading.' };
     }
 
-    const normalized = rawCode.trim().toUpperCase();
-    if (!normalized) {
-      return { ok: false, message: 'Please enter a valid raffle code.' };
+    const trimmed = rawInput.trim();
+    if (!trimmed) {
+      return { ok: false, message: 'Please enter a valid activity code.' };
     }
 
-    const alreadyRedeemed = raffleEntries.some(
-      (entry) => entry.code.toUpperCase() === normalized
+    const activities = getEventActivities(event);
+    const normalizedCode = trimmed.toUpperCase();
+    const normalizedUrl = trimmed.replace(/\/+$/, '').toLowerCase();
+
+    const matchedActivity = activities.find(
+      (act) =>
+        act.code.toUpperCase() === normalizedCode ||
+        (act.formUrl && act.formUrl.replace(/\/+$/, '').toLowerCase() === normalizedUrl)
     );
-    if (alreadyRedeemed) {
-      return { ok: false, message: `Code "${normalized}" has already been redeemed.` };
-    }
 
-    const matchedRaffle = event.raffles.find(
-      (r) => r.code.toUpperCase() === normalized
-    );
+    const isGenericValid = /^GDG-RAFFLE-[A-Z0-9-]+$/i.test(normalizedCode);
 
-    const isGenericValid = /^GDG-RAFFLE-[A-Z0-9-]+$/i.test(normalized);
-
-    if (!matchedRaffle && !isGenericValid) {
+    if (!matchedActivity && !isGenericValid) {
       return {
         ok: false,
-        message: `Unrecognized code "${normalized}". Check event.json raffles or use GDG-RAFFLE-* format.`,
+        message: `Unrecognized code "${trimmed}". Check the QR code or enter a valid activity code.`,
+      };
+    }
+
+    const targetCode = matchedActivity ? matchedActivity.code.toUpperCase() : normalizedCode;
+    const alreadyRegistered = participations.some(
+      (entry) =>
+        entry.code.toUpperCase() === targetCode ||
+        (matchedActivity && entry.activityId === matchedActivity.id)
+    );
+
+    if (alreadyRegistered) {
+      return {
+        ok: false,
+        message: 'You have already registered this activity.',
       };
     }
 
@@ -201,24 +230,28 @@ export function App() {
       minute: '2-digit',
     });
 
-    const newEntry: RaffleEntry = {
+    const newEntry: ParticipationEntry = {
       id: `${Date.now()}-${ticketNumber}`,
       ticketId: `#DF${yearShort}-${ticketNumber}`,
-      code: normalized,
-      title: matchedRaffle?.title ?? `Community Check-In (${normalized})`,
-      sponsor: matchedRaffle?.sponsor ?? event.chapterName,
-      prize: matchedRaffle?.prize ?? 'DevFest Swag & Prize Draw',
+      activityId: matchedActivity?.id ?? targetCode,
+      code: targetCode,
+      type: matchedActivity?.type ?? 'raffle',
+      title: matchedActivity?.title ?? `Community Check-In (${targetCode})`,
+      sponsor: matchedActivity?.sponsor ?? event.chapterName,
+      prize: matchedActivity?.prize ?? 'DevFest Swag & Prize Draw',
+      formUrl: matchedActivity?.formUrl,
       scannedAt: `Today • ${timeLabel}`,
-      status: matchedRaffle?.status ?? 'active',
+      status: matchedActivity?.status ?? 'active',
     };
 
-    const nextEntries = [newEntry, ...raffleEntries];
-    setRaffleEntries(nextEntries);
-    writeStorage(getNamespacedKey(event.eventId, 'raffles'), nextEntries);
+    const nextEntries = [newEntry, ...participations];
+    setParticipations(nextEntries);
+    writeStorage(getNamespacedKey(event.eventId, 'participations'), nextEntries);
 
     return {
       ok: true,
-      message: `Ticket ${newEntry.ticketId} added for ${newEntry.title}!`,
+      message: `Ticket ${newEntry.ticketId} recorded for ${newEntry.title}!`,
+      entry: newEntry,
     };
   };
 
@@ -339,7 +372,7 @@ export function App() {
                 now={now}
                 demoTime={demoTime}
                 savedSessionIds={savedSessionIds}
-                raffleEntries={raffleEntries}
+                raffleEntries={participations}
                 onToggleSave={handleToggleSave}
                 onSelectSession={navigateSession}
                 onNavigateTab={navigateTab}
@@ -367,10 +400,10 @@ export function App() {
               />
             )}
 
-            {route.tab === 'raffle' && (
-              <QrRaffleView
+            {route.tab === 'engage' && (
+              <EngageView
                 event={event}
-                entries={raffleEntries}
+                entries={participations}
                 onRedeemCode={handleRedeemCode}
               />
             )}
@@ -395,7 +428,7 @@ export function App() {
             activeTab={route.tab}
             onTabChange={navigateTab}
             agendaCount={savedSessionIds.length}
-            raffleCount={raffleEntries.length}
+            raffleCount={participations.length}
           />
         </>
       )}

@@ -421,40 +421,48 @@
       "tags": ["Pizza", "Beers", "Networking"]
     }
   ],
-  "raffles": [
+  "activities": [
     {
-      "id": "r-cloud-booth",
-      "code": "GDG-RAFFLE-CLOUD26",
-      "title": "Google Cloud Booth",
-      "sponsor": "Google Cloud",
-      "prize": "Google Cloud Swag Backpack & $200 Credits",
+      "id": "act-01",
+      "code": "DF26-QUIZ-01",
+      "type": "quiz",
+      "title": "Cloud & AI Trivia Quiz",
+      "sponsor": "GDG Cloud Thessaloniki",
+      "prize": "Google Cloud Swag Pack & Mechanical Keyboard",
+      "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfDevFest2026CloudQuizDemo/viewform",
       "drawTime": "18:00",
       "status": "active"
     },
     {
-      "id": "r-jetbrains",
-      "code": "GDG-RAFFLE-JETBRAINS",
-      "title": "JetBrains Lounge",
-      "sponsor": "JetBrains",
-      "prize": "1-Year All Products Pack License (x3)",
+      "id": "act-02",
+      "code": "GDG-RAFFLE-CLOUD26",
+      "type": "raffle",
+      "title": "Google Cloud Booth Raffle",
+      "sponsor": "Google Cloud",
+      "prize": "Google Cloud Backpack & $200 Credits",
+      "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfDevFest2026CloudBoothDemo/viewform",
       "drawTime": "18:05",
       "status": "active"
     },
     {
-      "id": "r-gemini-lab",
-      "code": "GDG-RAFFLE-GEMINI",
-      "title": "AI & Gemini Workshop Check-In",
-      "sponsor": "GDG Cloud Thessaloniki",
-      "prize": "Mechanical Developer Keyboard",
+      "id": "act-03",
+      "code": "GDG-RAFFLE-JETBRAINS",
+      "type": "raffle",
+      "title": "JetBrains Lounge Raffle",
+      "sponsor": "JetBrains",
+      "prize": "1-Year All Products Pack License (x3)",
+      "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfDevFest2026JetBrainsDemo/viewform",
       "drawTime": "18:10",
       "status": "active"
     },
     {
-      "id": "r-keynote",
+      "id": "act-04",
       "code": "GDG-RAFFLE-KEYNOTE",
+      "type": "raffle",
       "title": "Opening Keynote Check-In",
       "sponsor": "OK!Thess",
       "prize": "DevFest 2026 Limited Hoodie",
+      "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfDevFest2026KeynoteDemo/viewform",
       "drawTime": "13:15",
       "status": "completed"
     }

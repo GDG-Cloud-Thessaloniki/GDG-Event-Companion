@@ -1,22 +1,26 @@
-import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
-import { EventData, RaffleEntry } from '../types/event';
+import { EventData, getEventActivities, ParticipationEntry } from '../types/event';
 
-interface QrRaffleViewProps {
+interface EngageViewProps {
   event: EventData;
-  entries: RaffleEntry[];
-  onRedeemCode: (rawCode: string) => { ok: boolean; message: string };
+  entries: ParticipationEntry[];
+  onRedeemCode: (
+    rawCode: string
+  ) => { ok: boolean; message: string; entry?: ParticipationEntry };
 }
 
-const SCANNER_ELEMENT_ID = 'gdg-qr-reader';
+const SCANNER_ELEMENT_ID = 'gdg-engage-qr-reader';
 
-export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps) {
+export function EngageView({ event, entries, onRedeemCode }: EngageViewProps) {
   const [manualCode, setManualCode] = useState('');
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [confirmedEntry, setConfirmedEntry] = useState<ParticipationEntry | null>(null);
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
 
   const scannerRef = useRef<Html5Qrcode | null>(null);
+  const activities = useMemo(() => getEventActivities(event), [event]);
 
   const stopCamera = useCallback(async () => {
     const scanner = scannerRef.current;
@@ -40,6 +44,15 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
     };
   }, [stopCamera]);
 
+  const handleScanSuccess = (decodedText: string) => {
+    const res = onRedeemCode(decodedText);
+    setFeedback({ ok: res.ok, message: res.message });
+    if (res.ok && res.entry) {
+      setConfirmedEntry(res.entry);
+      void stopCamera();
+    }
+  };
+
   const startCamera = async () => {
     setCameraError(null);
     setFeedback(null);
@@ -52,13 +65,7 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
       await scanner.start(
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 180, height: 180 } },
-        (decodedText) => {
-          const res = onRedeemCode(decodedText);
-          setFeedback(res);
-          if (res.ok) {
-            void stopCamera();
-          }
-        },
+        (decodedText) => handleScanSuccess(decodedText),
         () => {
           // Ignore per-frame decode misses
         }
@@ -75,9 +82,12 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
     e.preventDefault();
     if (!manualCode.trim()) return;
     const res = onRedeemCode(manualCode.trim());
-    setFeedback(res);
+    setFeedback({ ok: res.ok, message: res.message });
     if (res.ok) {
       setManualCode('');
+      if (res.entry) {
+        setConfirmedEntry(res.entry);
+      }
     }
   };
 
@@ -91,10 +101,10 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
         <div className="w-full flex items-center justify-between gap-gutter-sm">
           <div>
             <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              // BOOTH CHECK-IN
+              // ENGAGE &amp; CHECK-IN
             </span>
             <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface mt-gutter-xs">
-              QR Raffle Scanner
+              Quizzes &amp; Raffles
             </h1>
           </div>
           <span className="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-workshop dark:bg-dark-track-workshop text-light-on-track-workshop dark:text-dark-on-track-workshop">
@@ -109,22 +119,18 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
             className={`absolute inset-0 w-full h-full ${cameraActive ? 'block' : 'hidden'}`}
           />
 
-          {/* Top-Left Blue */}
           <span
             className="absolute top-3 left-3 w-8 h-8 border-t-4 border-l-4 border-google-blue rounded-tl-md z-10 pointer-events-none"
             aria-hidden="true"
           />
-          {/* Top-Right Red */}
           <span
             className="absolute top-3 right-3 w-8 h-8 border-t-4 border-r-4 border-google-red rounded-tr-md z-10 pointer-events-none"
             aria-hidden="true"
           />
-          {/* Bottom-Left Yellow */}
           <span
             className="absolute bottom-3 left-3 w-8 h-8 border-b-4 border-l-4 border-google-yellow rounded-bl-md z-10 pointer-events-none"
             aria-hidden="true"
           />
-          {/* Bottom-Right Green */}
           <span
             className="absolute bottom-3 right-3 w-8 h-8 border-b-4 border-r-4 border-google-green rounded-br-md z-10 pointer-events-none"
             aria-hidden="true"
@@ -162,7 +168,7 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
         )}
 
         <p className="font-body text-body-md text-center text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose">
-          Scan a sponsor booth or session QR code to enter the raffle, or enter the code manually below.
+          Scan a quiz or sponsor raffle QR code, or enter the activity code manually below.
         </p>
 
         {/* Fallback Manual Code Input */}
@@ -171,8 +177,8 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
             type="text"
             value={manualCode}
             onChange={(e) => setManualCode(e.target.value)}
-            aria-label="Manual raffle code"
-            placeholder={`Enter code (e.g. ${event.raffles[0]?.code ?? 'GDG-RAFFLE-CLOUD26'})`}
+            aria-label="Manual activity code"
+            placeholder={`Enter code (e.g. ${activities[0]?.code ?? 'DF26-QUIZ-01'})`}
             className="flex-1 min-w-0 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface px-gutter-lg py-gutter-sm font-mono text-mono-sm focus:outline-none focus:ring-2 focus:ring-google-blue"
           />
           <button
@@ -183,7 +189,7 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
           </button>
         </form>
 
-        {feedback && (
+        {feedback && !confirmedEntry && (
           <div
             role="status"
             className={`w-full rounded-lg border-[1.5px] px-gutter-md py-gutter-sm font-label text-label-sm flex items-center gap-gutter-sm ${
@@ -200,10 +206,66 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
         )}
       </section>
 
-      {/* Bottom Section: My Raffle Entries */}
-      <section aria-label="My Raffle Entries" className="flex flex-col gap-gutter-md">
+      {/* Prominent Confirmation Card with Google Form CTA */}
+      {confirmedEntry && (
+        <section
+          role="dialog"
+          aria-label="Complete your entry"
+          className="rounded-xl border-[2.5px] border-google-blue bg-light-surface dark:bg-dark-surface p-gutter-lg shadow-[4px_4px_0px_#4285F4] dark:shadow-none flex flex-col gap-gutter-md"
+        >
+          <div className="flex items-start justify-between gap-gutter-sm">
+            <div className="flex items-center gap-gutter-sm">
+              <span className="material-symbols-outlined text-[24px] text-google-green">
+                check_circle
+              </span>
+              <div>
+                <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {confirmedEntry.ticketId} • {confirmedEntry.type.toUpperCase()}
+                </span>
+                <h2 className="font-headline text-headline-lg-mobile">
+                  {confirmedEntry.title}
+                </h2>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setConfirmedEntry(null)}
+              aria-label="Dismiss confirmation"
+              className="w-8 h-8 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline flex items-center justify-center shrink-0"
+            >
+              <span className="material-symbols-outlined text-[18px]">close</span>
+            </button>
+          </div>
+
+          <div className="rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break p-gutter-md flex items-start gap-gutter-sm">
+            <span className="material-symbols-outlined text-[20px] shrink-0 mt-0.5">
+              info
+            </span>
+            <p className="font-body text-body-sm">
+              <strong>Important:</strong> Your entry is recorded in the app, but you{' '}
+              <strong>MUST</strong> fill in your Full Name, Email, and answer all questions
+              in the Google Form to be eligible for the draw!
+            </p>
+          </div>
+
+          {confirmedEntry.formUrl && (
+            <a
+              href={confirmedEntry.formUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-google-blue text-white font-label text-label-lg shadow-[2px_2px_0px_#1E1E1E] dark:shadow-none hover:opacity-95"
+            >
+              <span>Open Form to Complete Entry</span>
+              <span className="material-symbols-outlined text-[18px]">open_in_new</span>
+            </a>
+          )}
+        </section>
+      )}
+
+      {/* Bottom Section: My Participations */}
+      <section aria-label="My Participations" className="flex flex-col gap-gutter-md">
         <div className="flex items-center justify-between">
-          <h2 className="font-headline text-title-md">My Raffle Entries</h2>
+          <h2 className="font-headline text-title-md">My Participations</h2>
           <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
             {entries.length} {entries.length === 1 ? 'Entry' : 'Entries'}
           </span>
@@ -215,9 +277,9 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
               {'{ 0 }'}
             </span>
             <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              No raffle tickets collected yet. Visit sponsor booths or test with{' '}
+              No participations recorded yet. Scan a booth QR code or test with{' '}
               <code className="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-light-surface-container dark:bg-dark-surface-container">
-                {event.raffles[0]?.code ?? 'GDG-RAFFLE-CLOUD26'}
+                {activities[0]?.code ?? 'DF26-QUIZ-01'}
               </code>
               .
             </p>
@@ -227,29 +289,56 @@ export function QrRaffleView({ event, entries, onRedeemCode }: QrRaffleViewProps
             {entries.map((entry) => (
               <article
                 key={entry.id}
-                className="rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex items-center justify-between gap-gutter-md"
+                className="rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-sm"
               >
-                <div className="flex flex-col gap-gutter-xs min-w-0">
-                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                    {entry.ticketId} • {entry.sponsor}
-                  </span>
-                  <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">
-                    {entry.title}
-                  </h3>
-                  <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                    {entry.prize} • Scanned {entry.scannedAt}
+                <div className="flex items-start justify-between gap-gutter-md">
+                  <div className="flex flex-col gap-gutter-xs min-w-0">
+                    <div className="flex items-center gap-gutter-xs flex-wrap">
+                      <span
+                        className={`font-mono text-[11px] px-gutter-sm py-0.5 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline ${
+                          entry.type === 'quiz'
+                            ? 'bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main'
+                            : 'bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle'
+                        }`}
+                      >
+                        {entry.type.toUpperCase()}
+                      </span>
+                      <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                        {entry.ticketId} • {entry.sponsor}
+                      </span>
+                    </div>
+                    <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      {entry.title}
+                    </h3>
+                    <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                      {entry.prize} • {entry.scannedAt}
+                    </span>
+                  </div>
+
+                  <span
+                    className={`font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline whitespace-nowrap shrink-0 ${
+                      entry.status === 'active'
+                        ? 'bg-light-track-workshop dark:bg-dark-track-workshop text-light-on-track-workshop dark:text-dark-on-track-workshop'
+                        : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                    }`}
+                  >
+                    {entry.status === 'active' ? 'Recorded' : 'Completed'}
                   </span>
                 </div>
 
-                <span
-                  className={`font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline whitespace-nowrap shrink-0 ${
-                    entry.status === 'active'
-                      ? 'bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main'
-                      : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant'
-                  }`}
-                >
-                  {entry.status === 'active' ? 'Active Entry' : 'Completed'}
-                </span>
+                {entry.formUrl && (
+                  <div className="pt-gutter-xs border-t border-light-outline-subtle dark:border-dark-outline-subtle flex justify-end">
+                    <a
+                      href={entry.formUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-track-main dark:hover:bg-dark-track-main font-label text-label-sm transition-colors"
+                    >
+                      <span>Re-open Form</span>
+                      <span className="material-symbols-outlined text-[15px]">open_in_new</span>
+                    </a>
+                  </div>
+                )}
               </article>
             ))}
           </div>

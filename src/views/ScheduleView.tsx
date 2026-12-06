@@ -3,7 +3,7 @@ import {
   AppTab,
   DemoTimeConfig,
   EventData,
-  RaffleEntry,
+  ParticipationEntry,
   Room,
   Session,
 } from '../types/event';
@@ -22,7 +22,7 @@ interface ScheduleViewProps {
   now: Date;
   demoTime: DemoTimeConfig;
   savedSessionIds: string[];
-  raffleEntries: RaffleEntry[];
+  raffleEntries: ParticipationEntry[];
   onToggleSave: (sessionId: string) => void;
   onSelectSession: (session: Session) => void;
   onNavigateTab: (tab: AppTab) => void;
@@ -408,23 +408,23 @@ export function ScheduleView({
             <div className="flex items-center justify-between">
               <div>
                 <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  // BOOTH CHECK-IN
+                  // QUIZZES &amp; RAFFLES
                 </span>
-                <h2 className="font-title text-title-md mt-0.5">QR Raffle</h2>
+                <h2 className="font-title text-title-md mt-0.5">Engage</h2>
               </div>
               <span className="font-mono text-mono-sm px-gutter-sm py-0.5 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle tabular-nums">
                 {raffleEntries.length} Entries
               </span>
             </div>
             <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Scan sponsor booth QR codes to collect raffle tickets for the closing draw.
+              Scan booth QR codes for quizzes and sponsor raffles.
             </p>
             <button
               type="button"
-              onClick={() => onNavigateTab('raffle')}
+              onClick={() => onNavigateTab('engage')}
               className="w-full py-gutter-sm px-gutter-lg rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-track-raffle dark:hover:bg-dark-track-raffle font-label text-label-lg transition-colors duration-state-change"
             >
-              Scan QR Code
+              Open Engage
             </button>
           </div>
         </aside>

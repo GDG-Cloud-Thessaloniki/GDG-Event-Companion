@@ -1,9 +1,11 @@
 import { ChangeEvent, useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import {
+  Activity,
+  ActivityType,
   DemoTimeConfig,
   EventData,
-  Raffle,
+  getEventActivities,
   Room,
   RoomColorToken,
   Session,
@@ -12,6 +14,7 @@ import {
   ThemePreset,
 } from '../types/event';
 import { generateFaviconDataUrl } from '../hooks/useDynamicFavicon';
+import { StageSpinner } from '../components/StageSpinner';
 
 interface OrganizerViewProps {
   event: EventData;
@@ -23,7 +26,7 @@ interface OrganizerViewProps {
   onClearPreview: () => void;
 }
 
-type OrganizerTab = 'branding' | 'rooms' | 'sessions' | 'raffles' | 'raw';
+type OrganizerTab = 'branding' | 'rooms' | 'sessions' | 'activities' | 'spinner' | 'raw';
 
 interface ValidationResult {
   valid: boolean;
@@ -64,8 +67,8 @@ export function validateEventSchema(raw: string): {
         }
       });
     }
-    if (!Array.isArray(parsed.raffles)) {
-      errors.push('"raffles" must be an array.');
+    if (!Array.isArray(parsed.activities) && !Array.isArray(parsed.raffles)) {
+      errors.push('"activities" (or legacy "raffles") must be an array.');
     }
 
     return {
@@ -101,7 +104,8 @@ export function OrganizerView({
   const [selectedSessionId, setSelectedSessionId] = useState<string>(
     event.sessions[0]?.id ?? ''
   );
-  const [raffleQrMap, setRaffleQrMap] = useState<Record<string, string>>({});
+  const [activityQrMap, setActivityQrMap] = useState<Record<string, string>>({});
+  const activities = useMemo(() => getEventActivities(draft), [draft]);
 
   // Keep rawJson synced when visual tabs update draft
   const applyDraft = (updater: (prev: EventData) => EventData) => {
@@ -125,32 +129,32 @@ export function OrganizerView({
       .catch(() => setFaviconPreview(''));
   }, [draft.logoUrl]);
 
-  // Generate QR codes for all raffles in the Printable QR Sheet
+  // Generate QR codes for all activities in the Printable QR Sheet
   useEffect(() => {
     let cancelled = false;
     Promise.all(
-      draft.raffles.map(async (r) => {
-        if (!r.code.trim()) return [r.id, ''] as const;
+      activities.map(async (act) => {
+        if (!act.code.trim()) return [act.id, ''] as const;
         try {
-          const url = await QRCode.toDataURL(r.code.trim(), {
+          const url = await QRCode.toDataURL(act.code.trim(), {
             width: 280,
             margin: 2,
             color: { dark: '#1E1E1E', light: '#FFFFFF' },
           });
-          return [r.id, url] as const;
+          return [act.id, url] as const;
         } catch {
-          return [r.id, ''] as const;
+          return [act.id, ''] as const;
         }
       })
     ).then((entries) => {
       if (!cancelled) {
-        setRaffleQrMap(Object.fromEntries(entries));
+        setActivityQrMap(Object.fromEntries(entries));
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [draft.raffles]);
+  }, [activities]);
 
   const handleImportFile = (e: ChangeEvent<HTMLInputElement>) => {
     setImportError(null);
@@ -282,18 +286,61 @@ export function OrganizerView({
     });
   };
 
-  const handleAddRaffle = () => {
-    const idx = draft.raffles.length + 1;
-    const newRaffle: Raffle = {
-      id: `r-${Date.now().toString().slice(-4)}`,
-      code: `GDG-RAFFLE-PRIZE${idx}`,
-      title: `Sponsor Booth #${idx}`,
+  const handleAddActivity = () => {
+    const idx = activities.length + 1;
+    const newActivity: Activity = {
+      id: `act-${Date.now().toString().slice(-4)}`,
+      code: `DF26-ACT-${idx}`,
+      type: 'raffle',
+      title: `Sponsor Activity #${idx}`,
       sponsor: 'Community Sponsor',
       prize: 'DevFest Swag Pack',
-      drawTime: '18:00',
+      formUrl: 'https://docs.google.com/forms/d/e/.../viewform',
       status: 'active',
     };
-    applyDraft((d) => ({ ...d, raffles: [...d.raffles, newRaffle] }));
+    applyDraft((d) => ({
+      ...d,
+      activities: [...getEventActivities(d), newActivity],
+      raffles: undefined,
+    }));
+  };
+
+  const handleExportActivitiesJson = () => {
+    const blob = new Blob([JSON.stringify(activities, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${draft.eventId}-activities.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportActivitiesJson = (e: ChangeEvent<HTMLInputElement>) => {
+    setImportError(null);
+    setImportSuccess(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = typeof reader.result === 'string' ? reader.result : '';
+        const parsed = JSON.parse(text) as Activity[];
+        if (!Array.isArray(parsed)) {
+          setImportError('Activities JSON must be an array.');
+          return;
+        }
+        applyDraft((d) => ({ ...d, activities: parsed, raffles: undefined }));
+        setImportSuccess(`Imported ${parsed.length} activities from "${file.name}".`);
+      } catch {
+        setImportError('Invalid JSON syntax in activities file.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   const activeSession = draft.sessions.find((s) => s.id === selectedSessionId);
@@ -441,7 +488,8 @@ export function OrganizerView({
               { id: 'branding', label: 'Event & Branding' },
               { id: 'rooms', label: `Rooms (${draft.rooms.length})` },
               { id: 'sessions', label: `Sessions & Speakers (${draft.sessions.length})` },
-              { id: 'raffles', label: `Raffles & QR Sheet (${draft.raffles.length})` },
+              { id: 'activities', label: `Quizzes & Raffles (${activities.length})` },
+              { id: 'spinner', label: 'Stage Spinner' },
               { id: 'raw', label: 'Raw JSON' },
             ] as { id: OrganizerTab; label: string }[]
           ).map((tab) => (
@@ -1262,23 +1310,41 @@ export function OrganizerView({
         </section>
       )}
 
-      {/* Tab 4: Raffles & Printable QR Sheet */}
-      {activeTab === 'raffles' && (
+      {/* Tab 4: Quizzes, Raffles & Printable QR Sheet */}
+      {activeTab === 'activities' && (
         <section className="flex flex-col gap-gutter-lg">
           <div className="rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex items-center justify-between gap-gutter-md flex-wrap no-print">
             <div>
-              <h2 className="font-headline text-title-md">Raffles &amp; Printable QR Sheet</h2>
+              <h2 className="font-headline text-title-md">
+                Quizzes, Raffles &amp; Printable QR Sheet
+              </h2>
               <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Add or edit sponsor raffles, then print high-contrast QR cards for booths.
+                Configure Google Forms links, back up activities JSON, or print booth QR sheets.
               </p>
             </div>
-            <div className="flex items-center gap-gutter-sm">
+            <div className="flex items-center gap-gutter-sm flex-wrap">
+              <label className="cursor-pointer px-gutter-md py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm">
+                Import Activities (.json)
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handleImportActivitiesJson}
+                  className="hidden"
+                />
+              </label>
               <button
                 type="button"
-                onClick={handleAddRaffle}
+                onClick={handleExportActivitiesJson}
+                className="px-gutter-md py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm"
+              >
+                Export Activities (.json)
+              </button>
+              <button
+                type="button"
+                onClick={handleAddActivity}
                 className="px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-workshop dark:bg-dark-track-workshop text-light-on-track-workshop dark:text-dark-on-track-workshop font-label text-label-sm"
               >
-                + Add Raffle
+                + Add Activity
               </button>
               <button
                 type="button"
@@ -1293,21 +1359,22 @@ export function OrganizerView({
 
           {/* Printable Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
-            {draft.raffles.map((raffle, idx) => (
+            {activities.map((act, idx) => (
               <div
-                key={raffle.id}
+                key={act.id}
                 className="rounded-xl border-[1.5px] border-[#1E1E1E] bg-white text-[#1E1E1E] p-gutter-lg flex flex-col items-center text-center gap-gutter-sm break-inside-avoid"
               >
                 <div className="w-full flex items-center justify-between gap-gutter-xs no-print">
                   <span className="font-mono text-mono-sm text-light-on-surface-variant">
-                    Raffle #{idx + 1}
+                    Activity #{idx + 1}
                   </span>
                   <button
                     type="button"
                     onClick={() =>
                       applyDraft((d) => ({
                         ...d,
-                        raffles: d.raffles.filter((_, i) => i !== idx),
+                        activities: getEventActivities(d).filter((_, i) => i !== idx),
+                        raffles: undefined,
                       }))
                     }
                     className="font-mono text-mono-sm text-google-red"
@@ -1316,48 +1383,82 @@ export function OrganizerView({
                   </button>
                 </div>
 
-                {raffleQrMap[raffle.id] && (
+                <span
+                  className={`font-mono text-mono-sm px-gutter-md py-0.5 rounded-full border-[1.5px] border-[#1E1E1E] ${
+                    act.type === 'quiz' ? 'bg-[#C3ECF6]' : 'bg-[#F8D8D8]'
+                  }`}
+                >
+                  {act.type.toUpperCase()}
+                </span>
+
+                {activityQrMap[act.id] && (
                   <img
-                    src={raffleQrMap[raffle.id]}
-                    alt={`QR code for ${raffle.title}`}
+                    src={activityQrMap[act.id]}
+                    alt={`QR code for ${act.title}`}
                     className="w-48 h-48 border-[1.5px] border-[#1E1E1E] rounded-lg p-1 bg-white"
                   />
                 )}
 
                 <span className="font-mono text-mono-md px-gutter-md py-0.5 rounded-full border-[1.5px] border-[#1E1E1E] bg-[#FFE7A5]">
-                  {raffle.code}
+                  {act.code}
                 </span>
-                <h3 className="font-headline text-headline-lg-mobile">{raffle.title}</h3>
+                <h3 className="font-headline text-headline-lg-mobile">{act.title}</h3>
                 <p className="font-label text-label-sm">
-                  {raffle.sponsor} • {raffle.prize}
+                  {act.sponsor} • {act.prize}
+                </p>
+                <p className="font-body text-body-sm text-[#5F6368]">
+                  Scan with GDG Event Companion app &amp; complete the form
                 </p>
 
                 {/* Inline Edit Inputs (Hidden in Print) */}
                 <div className="w-full flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-subtle no-print">
+                  <div className="grid grid-cols-2 gap-gutter-xs">
+                    <select
+                      aria-label="Activity type"
+                      value={act.type}
+                      onChange={(e) =>
+                        applyDraft((d) => ({
+                          ...d,
+                          activities: getEventActivities(d).map((item, i) =>
+                            i === idx
+                              ? { ...item, type: e.target.value as ActivityType }
+                              : item
+                          ),
+                          raffles: undefined,
+                        }))
+                      }
+                      className="rounded-full border-[1.5px] border-[#1E1E1E] bg-[#F7F7F7] px-gutter-md py-1 font-mono text-mono-sm"
+                    >
+                      <option value="raffle">raffle</option>
+                      <option value="quiz">quiz</option>
+                    </select>
+                    <input
+                      type="text"
+                      aria-label="Activity code"
+                      value={act.code}
+                      onChange={(e) =>
+                        applyDraft((d) => ({
+                          ...d,
+                          activities: getEventActivities(d).map((item, i) =>
+                            i === idx ? { ...item, code: e.target.value } : item
+                          ),
+                          raffles: undefined,
+                        }))
+                      }
+                      className="rounded-full border-[1.5px] border-[#1E1E1E] bg-[#F7F7F7] px-gutter-md py-1 font-mono text-mono-sm"
+                    />
+                  </div>
                   <input
                     type="text"
-                    aria-label="Raffle code"
-                    value={raffle.code}
+                    aria-label="Activity title"
+                    value={act.title}
                     onChange={(e) =>
                       applyDraft((d) => ({
                         ...d,
-                        raffles: d.raffles.map((r, i) =>
-                          i === idx ? { ...r, code: e.target.value } : r
+                        activities: getEventActivities(d).map((item, i) =>
+                          i === idx ? { ...item, title: e.target.value } : item
                         ),
-                      }))
-                    }
-                    className="rounded-full border-[1.5px] border-[#1E1E1E] bg-[#F7F7F7] px-gutter-md py-1 font-mono text-mono-sm"
-                  />
-                  <input
-                    type="text"
-                    aria-label="Raffle title"
-                    value={raffle.title}
-                    onChange={(e) =>
-                      applyDraft((d) => ({
-                        ...d,
-                        raffles: d.raffles.map((r, i) =>
-                          i === idx ? { ...r, title: e.target.value } : r
-                        ),
+                        raffles: undefined,
                       }))
                     }
                     className="rounded-full border-[1.5px] border-[#1E1E1E] bg-[#F7F7F7] px-gutter-md py-1 font-body text-body-sm"
@@ -1365,38 +1466,61 @@ export function OrganizerView({
                   <div className="grid grid-cols-2 gap-gutter-xs">
                     <input
                       type="text"
-                      aria-label="Raffle sponsor"
-                      value={raffle.sponsor}
+                      aria-label="Activity sponsor"
+                      value={act.sponsor}
                       onChange={(e) =>
                         applyDraft((d) => ({
                           ...d,
-                          raffles: d.raffles.map((r, i) =>
-                            i === idx ? { ...r, sponsor: e.target.value } : r
+                          activities: getEventActivities(d).map((item, i) =>
+                            i === idx ? { ...item, sponsor: e.target.value } : item
                           ),
+                          raffles: undefined,
                         }))
                       }
                       className="rounded-full border-[1.5px] border-[#1E1E1E] bg-[#F7F7F7] px-gutter-md py-1 font-body text-body-sm"
                     />
                     <input
                       type="text"
-                      aria-label="Raffle prize"
-                      value={raffle.prize}
+                      aria-label="Activity prize"
+                      value={act.prize}
                       onChange={(e) =>
                         applyDraft((d) => ({
                           ...d,
-                          raffles: d.raffles.map((r, i) =>
-                            i === idx ? { ...r, prize: e.target.value } : r
+                          activities: getEventActivities(d).map((item, i) =>
+                            i === idx ? { ...item, prize: e.target.value } : item
                           ),
+                          raffles: undefined,
                         }))
                       }
                       className="rounded-full border-[1.5px] border-[#1E1E1E] bg-[#F7F7F7] px-gutter-md py-1 font-body text-body-sm"
                     />
                   </div>
+                  <input
+                    type="url"
+                    aria-label="Google Form URL"
+                    placeholder="https://docs.google.com/forms/d/e/.../viewform"
+                    value={act.formUrl ?? ''}
+                    onChange={(e) =>
+                      applyDraft((d) => ({
+                        ...d,
+                        activities: getEventActivities(d).map((item, i) =>
+                          i === idx ? { ...item, formUrl: e.target.value } : item
+                        ),
+                        raffles: undefined,
+                      }))
+                    }
+                    className="rounded-full border-[1.5px] border-[#1E1E1E] bg-[#F7F7F7] px-gutter-md py-1 font-mono text-mono-sm"
+                  />
                 </div>
               </div>
             ))}
           </div>
         </section>
+      )}
+
+      {/* Tab 5: Stage Spinner */}
+      {activeTab === 'spinner' && (
+        <StageSpinner eventId={draft.eventId} activities={activities} />
       )}
 
       {/* Tab 5: Raw JSON */}

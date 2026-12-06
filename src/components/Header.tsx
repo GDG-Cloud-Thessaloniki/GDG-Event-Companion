@@ -15,7 +15,7 @@ const NAV_ITEMS: { id: AppTab; label: string }[] = [
   { id: 'schedule', label: 'Schedule' },
   { id: 'speakers', label: 'Speakers' },
   { id: 'agenda', label: 'My Agenda' },
-  { id: 'raffle', label: 'QR Raffle' },
+  { id: 'engage', label: 'Engage' },
   { id: 'info', label: 'Info' },
 ];
 
