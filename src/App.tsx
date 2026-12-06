@@ -484,10 +484,12 @@ export function App() {
           <footer className="hidden md:flex items-center justify-between gap-gutter-md max-w-[1440px] w-full mx-auto px-gutter-xl py-gutter-lg border-t-[1.5px] border-light-outline-subtle dark:border-dark-outline-subtle font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant no-print">
             <span>
               {'{ '}
-              {event.chapterName} • {event.eventName} {event.eventYear}
+              {event.chapterName}
               {' }'}
             </span>
-            <span>{event.location}</span>
+            <span>
+              {event.eventName} {event.eventYear}
+            </span>
           </footer>
 
           <BottomNav

@@ -322,7 +322,23 @@ export function OrganizerView({
   };
 
   const handleExportActivitiesJson = () => {
-    const blob = new Blob([JSON.stringify(activities, null, 2)], {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      eventId: draft.eventId,
+      chapterName: draft.chapterName,
+      eventName: `${draft.eventName} ${draft.eventYear}`,
+      activities: activities.map((act) => ({
+        id: act.id,
+        type: act.type === 'quiz' ? 'quiz' : 'raffle',
+        code: act.code,
+        title: act.title,
+        sponsor: act.sponsor,
+        prize: act.prize,
+        formUrl: act.formUrl ?? '',
+        status: act.status ?? 'active',
+      })),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json;charset=utf-8',
     });
     const url = URL.createObjectURL(blob);
@@ -344,13 +360,47 @@ export function OrganizerView({
     reader.onload = () => {
       try {
         const text = typeof reader.result === 'string' ? reader.result : '';
-        const parsed = JSON.parse(text) as Activity[];
-        if (!Array.isArray(parsed)) {
-          setImportError('Activities JSON must be an array.');
+        const parsed = JSON.parse(text) as unknown;
+
+        let rawList: unknown[] | null = null;
+        if (Array.isArray(parsed)) {
+          rawList = parsed;
+        } else if (parsed && typeof parsed === 'object') {
+          const obj = parsed as { activities?: unknown; raffles?: unknown };
+          if (Array.isArray(obj.activities)) {
+            rawList = obj.activities;
+          } else if (Array.isArray(obj.raffles)) {
+            rawList = obj.raffles;
+          }
+        }
+
+        if (!rawList) {
+          setImportError(
+            'File must be a *-activities.json backup, a full event.json, or an activities array.'
+          );
           return;
         }
-        applyDraft((d) => ({ ...d, activities: parsed, raffles: undefined }));
-        setImportSuccess(`Imported ${parsed.length} activities from "${file.name}".`);
+
+        const normalized: Activity[] = rawList.map((item, idx) => {
+          const rec = (item && typeof item === 'object' ? item : {}) as Partial<Activity>;
+          const type: ActivityType = rec.type === 'quiz' ? 'quiz' : 'raffle';
+          return {
+            id: rec.id || `act-${Date.now()}-${idx}`,
+            type,
+            code: rec.code || `DF26-ACT-${idx + 1}`,
+            title: rec.title || `Activity #${idx + 1}`,
+            sponsor: rec.sponsor || draft.chapterName,
+            prize: rec.prize || 'Swag & Prize Draw',
+            formUrl: rec.formUrl || '',
+            drawTime: rec.drawTime,
+            status: rec.status === 'completed' ? 'completed' : 'active',
+          };
+        });
+
+        applyDraft((d) => ({ ...d, activities: normalized, raffles: undefined }));
+        setImportSuccess(
+          `Imported ${normalized.length} tagged activities from "${file.name}".`
+        );
       } catch {
         setImportError('Invalid JSON syntax in activities file.');
       }

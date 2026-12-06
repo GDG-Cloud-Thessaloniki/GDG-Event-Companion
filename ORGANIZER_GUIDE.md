@@ -1,142 +1,149 @@
-# GDG Event Companion — Organizer & Administrator Guide
+# GDG Event Companion — Organizer & Administrator Manual
 
-A complete handbook for GDG chapter leads and organizers to configure, brand, test, and deploy **GDG Event Companion** for any DevFest, Build with AI, or community meetup.
-
-> **Ελληνική Σύνοψη (Greek Summary):**
-> - Το `main` branch είναι το καθαρό engine template. Κάθε event ζει στο δικό του branch (π.χ. `devfest-2026`, `build-with-ai-2027`).
-> - Όλο το περιεχόμενο (λογότυπο, αίθουσες, ομιλίες, ομιλητές, κληρώσεις) ελέγχεται από το `public/data/event.json`.
-> - Για οπτική επεξεργασία χωρίς κώδικα, άνοιξε το κρυφό URL **`#/organizer`** (π.χ. `https://<org>.github.io/<repo>/#/organizer`), κάνε **Import `event.json`**, δοκίμασε το **Simulate Event Time**, εκτύπωσε τα **QR Codes** και κατέβασε το έτοιμο `event.json` για commit στο branch σου.
+Complete guide for GDG chapter leads, organizers, and developers covering local development, Git branching (`YYYY-event-name`), `event.json` configuration, `#/organizer` visual editing, and running live stage draws (`#/spinner/:activityId`).
 
 ---
 
-## 1. Architecture & Git Branching Strategy
+## 1. Local Development & Testing Setup
 
-This repository uses a **multi-branch event architecture** so one codebase powers multiple events without duplicating code:
+Prerequisites: **Node.js 20+** and **npm**.
 
-| Branch | Purpose | GitHub Pages Deploy? |
+```bash
+# 1. Clone the repository
+git clone https://github.com/GDG-Cloud-Thessaloniki/GDG-Event-Companion.git
+cd GDG-Event-Companion
+
+# 2. Install dependencies
+npm install
+
+# 3. Start local dev server (hot reload)
+npm run dev
+# Open http://localhost:5173/ (and http://localhost:5173/#/organizer for the Organizer Studio)
+
+# 4. Build & preview the exact production bundle locally
+npm run build
+npm run preview
+```
+
+---
+
+## 2. Git Branching Convention (`YYYY-event-name`)
+
+This repository uses a **multi-branch event architecture** so one clean engine powers every conference and meetup:
+
+| Branch | Purpose | Auto-Deploys to GitHub Pages? |
 | :--- | :--- | :--- |
 | `main` | Clean core engine template (UI, PWA, routing, organizer tools). | Yes (on push) |
-| `dev` | Active code development and experimental features. | **No** (excluded in `deploy.yml`) |
-| `devfest-*` / `build-with-ai-*` | Dedicated event branches holding that event's `public/data/event.json` and `public/assets/`. | **Yes** (auto-deploys on push) |
+| `dev` | Active feature development & testing. | **No** (excluded in `deploy.yml`) |
+| `2026-devfest`, `2027-build-with-ai` | Chronological event branches (`YYYY-event-name`) holding that event's `public/data/event.json` and `public/assets/`. | **Yes** (`20*-*` matches `.github/workflows/deploy.yml`) |
 
-### Launching a New Event Branch
+### Create a New Event Branch from `main`
 ```bash
 git checkout main
 git pull origin main
-git checkout -b build-with-ai-2027
+git checkout -b 2027-build-with-ai
 ```
 
-### Pulling Core Engine Updates into an Active Event Branch
+### Pull Engine Updates from `main` into an Active Event Branch
 ```bash
-git checkout build-with-ai-2027
+git checkout 2027-build-with-ai
 git merge main
 ```
 
-### Configuring GitHub Pages
-1. In your GitHub repository, open **Settings → Pages**.
-2. Under **Build and deployment → Source**, select **GitHub Actions** (do **not** select *Deploy from a branch*).
-3. Push to `main` or any `devfest-*` / `build-with-ai-*` branch. `.github/workflows/deploy.yml` will build `dist/` and publish it automatically.
+### Configure GitHub Pages Deployment
+1. Open your repository on GitHub → **Settings → Pages**.
+2. Under **Build and deployment → Source**, select **GitHub Actions** *(never select "Deploy from a branch", or Vite's unbuilt `/src/main.tsx` will 404)*.
+3. Push to `main` or any `YYYY-event-name` branch (`20*-*`):
+   ```bash
+   git push -u origin 2027-build-with-ai
+   ```
+   *(If pushing changes to `.github/workflows/deploy.yml` with a Personal Access Token, ensure the token has the **`workflow`** scope, or push via SSH.)*
 
 ---
 
-## 2. Step-by-Step Event Setup (`public/data/event.json`)
+## 3. Configuring `public/data/event.json` & Assets
 
-Every detail of the app is driven by [`public/data/event.json`](public/data/event.json).
+All event content is loaded dynamically from [`public/data/event.json`](public/data/event.json).
 
 ### Top-Level Metadata Reference
 
-| Field | Example | Description |
+| Field | Example | Purpose |
 | :--- | :--- | :--- |
-| `eventId` | `"gdg-cloud-thessaloniki-devfest-2026"` | Unique slug used to namespace all `localStorage` keys (Agenda bookmarks, Raffle tickets, Theme, Demo Time). **Always change this for a new event** so attendees' saved data from past events never collides. |
-| `eventName` | `"DevFest"` | Event brand name shown in the header and browser title. |
-| `eventYear` | `"2026"` | Year badge shown in the header and `.ics` calendar export. |
-| `chapterName` | `"GDG Cloud Thessaloniki"` | Chapter identity shown in header, footer, Info tab, and `<title>`. |
-| `location` | `"OK!Thess"` | Venue name pill in the header and Info screen. |
-| `venueAddress` | `"Komotinis 2, Thessaloniki 546 55"` | Full street address displayed on the Venue card in the Info tab. |
-| `googleMapsUrl` | `"https://maps.google.com/?q=OK!Thess"` | Direct Google Maps link for the **"Open in Google Maps"** button in the Info tab. |
-| `date` | `"2026-12-12"` | Event date in `YYYY-MM-DD` format (used for **LIVE NOW** detection). |
-| `timezone` | `"Europe/Athens"` | Optional IANA timezone (defaults to `"Europe/Athens"`). Ensures **LIVE NOW** highlights match the venue clock even if an attendee's device is set to another timezone. |
-| `logoUrl` | `"./assets/logo.svg"` | Path or URL to your chapter/event logo (`.png`, `.jpg`, `.svg`, `.webp`). |
+| `eventId` | `"gdg-cloud-thessaloniki-devfest-2026"` | **Required.** Namespaces all `localStorage` keys (Agenda, Participations, Theme, Spinner pools) so different events never collide. |
+| `eventName` | `"DevFest"` | Event brand name shown in the header pill, footer, and `<title>`. |
+| `eventYear` | `"2026"` | Year shown alongside `eventName`. |
+| `chapterName` | `"GDG Cloud Thessaloniki"` | Primary title next to the header logo and inside `{ chapterName }` in the footer. |
+| `location` | `"OK!Thess"` | Short venue name. |
+| `venueAddress` | `"Komotinis 2, Thessaloniki 546 55"` | Full street address displayed in the **Info** tab. |
+| `googleMapsUrl` | `"https://maps.google.com/?q=OK!Thess"` | Powers the **"Open in Google Maps"** CTA button in the **Info** tab. |
+| `date` | `"2026-12-12"` | Event date (`YYYY-MM-DD`) used for **LIVE NOW** detection. |
+| `timezone` | `"Europe/Athens"` | IANA timezone (defaults to `"Europe/Athens"`) so **LIVE NOW** matches the venue clock. |
+| `logoUrl` | `"./assets/logo.svg"` | Path or URL to the event/chapter logo. |
 | `themePreset` | `"devfest"` | `"devfest"` \| `"build-with-ai"` \| `"default"`. |
-| `chapter` | `{ name, logoUrl, description, socials }` | Drives the **Host Chapter Profile Card** on the public Info screen (supports `website`, `linkedin`, `instagram`, `github` pill links). |
+| `chapter` | `{ name, logoUrl, description, socials }` | Drives the **Host Chapter** card in the **Info** tab (`website`, `linkedin`, `instagram`, `github`). |
 
----
+### Dynamic Logo Scaling & Automatic `64×64` Favicon
+- Drop any PNG, JPG, SVG, or WebP logo of **any resolution or aspect ratio** into `public/assets/` (e.g., `public/assets/logo.png`) and set `"logoUrl": "./assets/logo.png"`.
+- **Header**: Automatically scales to `max-height: 36px` (mobile) / `44px` (desktop) with `width: auto; object-fit: contain`.
+- **Favicon**: `useDynamicFavicon` draws `logoUrl` onto an offscreen `64×64` `<canvas>` inside a Neo-Brutalist badge, exports a PNG Data URL, and updates `<link rel="icon">`, `<link rel="apple-touch-icon">`, and `document.title` (`${eventName} ${eventYear} | ${chapterName}`).
 
-## 3. Managing Rooms (1 to 3 Tracks)
-
-The schedule layout automatically adapts to `rooms.length`:
-
-- **1 Room (`rooms.length === 1`)**: Room filter pills are hidden on both mobile and desktop. The room name appears in the schedule subheader above a focused single-column timeline.
-- **2–3 Rooms (`rooms.length > 1`)**: Mobile displays room filter pills (`All Rooms` + each room); desktop (`md:` and up) displays side-by-side track columns.
-
-### Single-Room Example (e.g., Build with AI)
-```json
-"rooms": [
-  {
-    "id": "main",
-    "name": "Main Auditorium",
-    "shortCode": "HALL A",
-    "colorToken": "main"
-  }
-]
-```
-
-### Multi-Room Example (Main + 2 Workshop Labs)
-```json
-"rooms": [
-  { "id": "main", "name": "Track@DevFest (Main)", "shortCode": "HALL A", "colorToken": "main" },
-  { "id": "workshop1", "name": "Workshops Room 1", "shortCode": "LAB 01", "colorToken": "workshop" },
-  { "id": "workshop2", "name": "Workshops Room 2", "shortCode": "LAB 02", "colorToken": "break" }
-]
-```
-Available `colorToken` values: `"main"` (Pastel Blue), `"workshop"` (Pastel Green), `"break"` (Pastel Yellow), `"raffle"` (Pastel Red).
-
----
-
-## 4. Adding Speakers, Photos & Descriptions
-
-Store speaker headshots inside a year/event-scoped folder so multiple event branches stay cleanly organized:
-
+### Year-Based Speaker Photos (`public/assets/speakers/<eventId>/`)
+Store speaker headshots inside an event-scoped folder:
 ```text
-public/assets/speakers/<eventId>/<speaker-name>.jpg
+public/assets/speakers/2026-devfest/eleni-papadopoulou.jpg
 ```
-
-For example: `public/assets/speakers/devfest-thessaloniki-2026/eleni-papadopoulou.jpg`, referenced in `public/data/event.json` as:
+Reference them in `event.json` with relative paths:
 ```json
-"avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/eleni-papadopoulou.jpg"
+"avatarUrl": "./assets/speakers/2026-devfest/eleni-papadopoulou.jpg"
 ```
+If `avatarUrl` is empty or fails to load offline, `SpeakerAvatar` automatically renders a crisp Google-colored initials badge.
 
-- **Local Photo Preview in `#/organizer`**: In the **Sessions & Speakers** tab, use **Preview Local Photo** to test a local image before committing the `.jpg`/`.png` file to Git.
-- **Automatic Initials Fallback**: If `avatarUrl` is empty `""` or fails to load offline, the app renders a Neo-Brutalist circular initials badge in Google pastel colors.
-- **Dedicated Session Detail Screen (`#/session/:id`)**: Clicking any session card opens `#/session/:id`, which renders:
-  - Multi-paragraph `abstract` (separate paragraphs with `\n\n`).
-  - Topic `tags`.
-  - Full speaker profile cards with `name`, `role`, `company`, `bio`, and optional `socials` (`github`, `linkedin`, `x`, `website`).
+### Single-Room vs. Multi-Room Layout (`rooms`: 1 to 3)
+- **1 Room (`rooms.length === 1`)**: Room filter pills are hidden on both mobile and desktop; the room name appears in the schedule subheader above a focused single-column timeline.
+- **2–3 Rooms (`rooms.length > 1`)**: Mobile shows room filter pills (`All Rooms` + rooms); desktop shows side-by-side track columns (`colorToken`: `"main"`, `"workshop"`, `"break"`, `"raffle"`).
 
 ---
 
-## 5. Using the Hidden `#/organizer` Workspace
+## 4. Using the Hidden `#/organizer` Workspace
 
-The Organizer Studio is **unlisted**—there are no admin links in the public attendee UI.
+`#/organizer` is **unlisted**—there are no admin or organizer links anywhere in the public attendee UI.
 
-1. **Open the Workspace**: Navigate directly to `https://<your-org>.github.io/<repo-name>/#/organizer` (or `http://localhost:5173/#/organizer`).
-2. **Import `event.json`**: Click **Import `event.json`** to load an existing file from disk (or edit the currently deployed `event.json` that loads by default). Schema errors are highlighted immediately.
-3. **Edit Visually**:
-   - **Event & Branding**: Update metadata, `timezone`, and test local logo files.
-   - **Rooms (1–3)**: Add, rename, recolor, or remove tracks.
-   - **Sessions & Speakers**: Add, reorder (`↑` / `↓`), edit, or delete sessions and speaker profiles.
-   - **Raffles & QR Sheet**: Add sponsor raffles and click **Print QR Sheet** to print high-contrast QR cards for registration desks and sponsor booths.
-4. **Simulate Event Time & Preview (Organizer-Only)**:
-   - Attendees never see debug or time-simulation controls in the public UI.
-   - Toggle **Simulate Event Time** inside `#/organizer` to test `10:45`, `11:30`, `14:15`, etc.
-   - Click **Preview Live in App** to temporarily store your draft in `sessionStorage` and verify **LIVE NOW** highlights, progress bars, and **Jump to Live** across the app. Click **Exit Preview Mode** in the top banner when done.
-5. **Download & Commit**: Click **Download `event.json`**, replace `public/data/event.json` in your event branch, and push to GitHub.
+Open it directly at:
+```text
+https://<your-org>.github.io/<repo-name>/#/organizer
+```
+*(or `http://localhost:5173/#/organizer` locally)*
+
+### Workflow
+1. **Load / Import**: Pre-loads the active `public/data/event.json`, or click **Import `event.json`** to upload a file from disk with schema validation.
+2. **Edit Visually**:
+   - **Event & Branding**: Edit metadata, Venue Address, Google Maps URL, Host Chapter profile/socials, and test local logo files with live Header + `64×64` Favicon previews.
+   - **Rooms**: Add, edit, or remove 1–3 tracks.
+   - **Sessions & Speakers**: Add, reorder (`↑`/`↓`), edit, or delete sessions, speaker bios, and test speaker photos with **Preview Local Photo**.
+3. **Simulate Event Time & Preview (Organizer-Only)**:
+   - Turn on **Simulate Event Time** inside `#/organizer` (e.g., `11:30` or `14:15`) and click **Preview Live in App**.
+   - Your draft is stored temporarily in `sessionStorage` so you can verify **LIVE NOW** cards, progress bars, and **Jump to Live** without exposing debug controls to attendees. Click **Exit Preview Mode** in the top banner when done.
+4. **Export `event.json`**: Click **Download `event.json`**, replace `public/data/event.json` in your branch, and commit to Git.
+5. **Tagged Quizzes & Raffles Backup (`Export Activities` / `Import Activities`)**:
+   - Export `${eventId}-activities.json` (preserves `exportedAt`, `eventId`, `chapterName`, `eventName`, and each item's `RAFFLE` / `QUIZ` tag and `formUrl`).
+   - Import accepts either a standalone `*-activities.json` backup or extracts `activities` from a full `event.json`.
 
 ---
 
-## 6. Customizing Logo & Automatic Favicon
+## 5. Running Stage Raffles & Quizzes (`#/spinner/:activityId`)
 
-1. Drop your event logo into `public/assets/logo.png` (or `.svg` / `.webp` / `.jpg` of **any resolution or aspect ratio**).
-2. Set `"logoUrl": "./assets/logo.png"` in `public/data/event.json`.
-3. **Header Scaling**: The header constrains the logo to `max-height: 36px` on mobile and `44px` on desktop (`width: auto`, `object-fit: contain`) so wide or tall logos never break the layout.
-4. **Automatic 64×64 Favicon**: `useDynamicFavicon` draws `logoUrl` onto an offscreen `64×64` HTML5 `<canvas>` (preserving aspect ratio inside a Neo-Brutalist badge) and updates `<link rel="icon">`, `<link rel="apple-touch-icon">`, and `document.title` (`${eventName} ${eventYear} | ${chapterName}`).
+### Pre-Event Checklist
+1. **Create Google Forms**: For each quiz or raffle, create a Google Form with **Full Name** and **Email** fields (and enable *Limit to 1 response* in Google Forms settings).
+2. **Configure Activities in `#/organizer`**: Add each activity under **Quizzes & Raffles** with its `type` (`quiz` or `raffle`), `code`, `title`, `sponsor`, `prize`, and `formUrl`.
+3. **Print QR Sheet**: Click **Print QR Sheet** (`@media print`) to print high-contrast booth/slide QR cards encoding each activity's `code`.
+4. **Pre-Load CSV Pools**: Export responses from Google Forms as `.csv` and click **Import CSV** directly on each Activity Card in `#/organizer`.
+   - The parser handles quoted fields, auto-detects `Full Name` / `Name` / `Ονοματεπώνυμο` and `Email`, deduplicates by email, and saves each pool independently in `localStorage`.
+   - The card badge updates to `Ready: X participants • Y winners`.
+
+### Live On-Stage Draw
+1. Click **Launch Stage Spinner ↗** on any Activity Card to open `#/spinner/:activityId` in a dedicated projector tab.
+2. **Projector Privacy**: Emails are **Hidden** by default (`Emails Hidden`) so only Full Names appear on the big screen. Toggle **Show/Hide Emails** only if needed for verification.
+3. **Switch Draws**: Use the top-bar dropdown to switch between any pre-loaded Raffle or Quiz without leaving the stage tab.
+4. **Spin**: Click **SPIN** (or press **`Spacebar`**). Winners are automatically removed from the remaining pool and added to the **Winners** panel.
+5. **Absentee Handling**: If a winner isn't in the room, click **Absent / Re-spin** to move them to the `Absent` list and immediately draw a replacement.
+6. **Export Results**: Click **Export Winners (.csv)** in the Winners panel after the draw.
