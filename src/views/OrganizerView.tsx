@@ -15,6 +15,14 @@ import {
 } from '../types/event';
 import { generateFaviconDataUrl } from '../hooks/useDynamicFavicon';
 import { StageSpinner } from '../components/StageSpinner';
+import {
+  EMPTY_POOL,
+  exportWinnersCsv,
+  importCsvTextToPool,
+  loadPoolState,
+  PoolState,
+  savePoolState,
+} from '../utils/spinnerPool';
 
 interface OrganizerViewProps {
   event: EventData;
@@ -106,6 +114,14 @@ export function OrganizerView({
   );
   const [activityQrMap, setActivityQrMap] = useState<Record<string, string>>({});
   const activities = useMemo(() => getEventActivities(draft), [draft]);
+  const [poolRefreshTick, setPoolRefreshTick] = useState(0);
+  const activityPools = useMemo(() => {
+    const map: Record<string, PoolState> = {};
+    for (const act of activities) {
+      map[act.id] = loadPoolState(draft.eventId, act.id);
+    }
+    return map;
+  }, [activities, draft.eventId, poolRefreshTick]);
 
   // Keep rawJson synced when visual tabs update draft
   const applyDraft = (updater: (prev: EventData) => EventData) => {
@@ -446,11 +462,10 @@ export function OrganizerView({
               type="button"
               onClick={() => onChangeDemoTime({ ...demoTime, enabled: !demoTime.enabled })}
               aria-pressed={demoTime.enabled}
-              className={`px-gutter-md py-0.5 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline font-label text-label-sm ${
-                demoTime.enabled
-                  ? 'bg-google-blue text-white border-google-blue'
-                  : 'bg-light-surface dark:bg-dark-surface'
-              }`}
+              className={`px-gutter-md py-0.5 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline font-label text-label-sm ${demoTime.enabled
+                ? 'bg-google-blue text-white border-google-blue'
+                : 'bg-light-surface dark:bg-dark-surface'
+                }`}
             >
               {demoTime.enabled ? `ON (${demoTime.time})` : 'OFF'}
             </button>
@@ -497,11 +512,10 @@ export function OrganizerView({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline whitespace-nowrap font-label text-label-sm transition-colors duration-state-change ${
-                activeTab === tab.id
-                  ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                  : 'bg-light-surface-container dark:bg-dark-surface-container'
-              }`}
+              className={`px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline whitespace-nowrap font-label text-label-sm transition-colors duration-state-change ${activeTab === tab.id
+                ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                : 'bg-light-surface-container dark:bg-dark-surface-container'
+                }`}
             >
               {tab.label}
             </button>
@@ -895,11 +909,10 @@ export function OrganizerView({
               {draft.sessions.map((s, idx) => (
                 <div
                   key={s.id}
-                  className={`p-gutter-sm rounded-lg border-[1.5px] flex items-center justify-between gap-gutter-xs cursor-pointer ${
-                    s.id === selectedSessionId
-                      ? 'border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main'
-                      : 'border-light-outline-subtle dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container'
-                  }`}
+                  className={`p-gutter-sm rounded-lg border-[1.5px] flex items-center justify-between gap-gutter-xs cursor-pointer ${s.id === selectedSessionId
+                    ? 'border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main'
+                    : 'border-light-outline-subtle dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container'
+                    }`}
                   onClick={() => setSelectedSessionId(s.id)}
                 >
                   <div className="min-w-0">
@@ -1118,9 +1131,9 @@ export function OrganizerView({
                             sessions: d.sessions.map((s) =>
                               s.id === activeSession.id
                                 ? {
-                                    ...s,
-                                    speakers: s.speakers.filter((_, i) => i !== spIdx),
-                                  }
+                                  ...s,
+                                  speakers: s.speakers.filter((_, i) => i !== spIdx),
+                                }
                                 : s
                             ),
                           }))
@@ -1141,11 +1154,11 @@ export function OrganizerView({
                             sessions: d.sessions.map((s) =>
                               s.id === activeSession.id
                                 ? {
-                                    ...s,
-                                    speakers: s.speakers.map((item, i) =>
-                                      i === spIdx ? { ...item, name: e.target.value } : item
-                                    ),
-                                  }
+                                  ...s,
+                                  speakers: s.speakers.map((item, i) =>
+                                    i === spIdx ? { ...item, name: e.target.value } : item
+                                  ),
+                                }
                                 : s
                             ),
                           }))
@@ -1162,11 +1175,11 @@ export function OrganizerView({
                             sessions: d.sessions.map((s) =>
                               s.id === activeSession.id
                                 ? {
-                                    ...s,
-                                    speakers: s.speakers.map((item, i) =>
-                                      i === spIdx ? { ...item, role: e.target.value } : item
-                                    ),
-                                  }
+                                  ...s,
+                                  speakers: s.speakers.map((item, i) =>
+                                    i === spIdx ? { ...item, role: e.target.value } : item
+                                  ),
+                                }
                                 : s
                             ),
                           }))
@@ -1183,11 +1196,11 @@ export function OrganizerView({
                             sessions: d.sessions.map((s) =>
                               s.id === activeSession.id
                                 ? {
-                                    ...s,
-                                    speakers: s.speakers.map((item, i) =>
-                                      i === spIdx ? { ...item, company: e.target.value } : item
-                                    ),
-                                  }
+                                  ...s,
+                                  speakers: s.speakers.map((item, i) =>
+                                    i === spIdx ? { ...item, company: e.target.value } : item
+                                  ),
+                                }
                                 : s
                             ),
                           }))
@@ -1204,13 +1217,13 @@ export function OrganizerView({
                             sessions: d.sessions.map((s) =>
                               s.id === activeSession.id
                                 ? {
-                                    ...s,
-                                    speakers: s.speakers.map((item, i) =>
-                                      i === spIdx
-                                        ? { ...item, avatarUrl: e.target.value }
-                                        : item
-                                    ),
-                                  }
+                                  ...s,
+                                  speakers: s.speakers.map((item, i) =>
+                                    i === spIdx
+                                      ? { ...item, avatarUrl: e.target.value }
+                                      : item
+                                  ),
+                                }
                                 : s
                             ),
                           }))
@@ -1240,13 +1253,13 @@ export function OrganizerView({
                                     sessions: d.sessions.map((s) =>
                                       s.id === activeSession.id
                                         ? {
-                                            ...s,
-                                            speakers: s.speakers.map((item, i) =>
-                                              i === spIdx
-                                                ? { ...item, avatarUrl: dataUrl }
-                                                : item
-                                            ),
-                                          }
+                                          ...s,
+                                          speakers: s.speakers.map((item, i) =>
+                                            i === spIdx
+                                              ? { ...item, avatarUrl: dataUrl }
+                                              : item
+                                          ),
+                                        }
                                         : s
                                     ),
                                   }));
@@ -1287,11 +1300,11 @@ export function OrganizerView({
                           sessions: d.sessions.map((s) =>
                             s.id === activeSession.id
                               ? {
-                                  ...s,
-                                  speakers: s.speakers.map((item, i) =>
-                                    i === spIdx ? { ...item, bio: e.target.value } : item
-                                  ),
-                                }
+                                ...s,
+                                speakers: s.speakers.map((item, i) =>
+                                  i === spIdx ? { ...item, bio: e.target.value } : item
+                                ),
+                              }
                               : s
                           ),
                         }))
@@ -1384,9 +1397,8 @@ export function OrganizerView({
                 </div>
 
                 <span
-                  className={`font-mono text-mono-sm px-gutter-md py-0.5 rounded-full border-[1.5px] border-[#1E1E1E] ${
-                    act.type === 'quiz' ? 'bg-[#C3ECF6]' : 'bg-[#F8D8D8]'
-                  }`}
+                  className={`font-mono text-mono-sm px-gutter-md py-0.5 rounded-full border-[1.5px] border-[#1E1E1E] ${act.type === 'quiz' ? 'bg-[#C3ECF6]' : 'bg-[#F8D8D8]'
+                    }`}
                 >
                   {act.type.toUpperCase()}
                 </span>
@@ -1409,6 +1421,97 @@ export function OrganizerView({
                 <p className="font-body text-body-sm text-[#5F6368]">
                   Scan with GDG Event Companion app &amp; complete the form
                 </p>
+
+                {/* Per-Activity CSV & Stage Spinner Controls (Hidden in Print) */}
+                <div className="w-full p-gutter-sm rounded-lg border-[1.5px] border-[#1E1E1E] bg-[#F7F7F7] flex flex-col gap-gutter-xs no-print">
+                  {(() => {
+                    const pool = activityPools[act.id] ?? EMPTY_POOL;
+                    const hasCsv =
+                      pool.initialPool.length > 0 ||
+                      pool.pool.length > 0 ||
+                      pool.winners.length > 0;
+                    return (
+                      <>
+                        <div className="flex items-center justify-between gap-gutter-xs flex-wrap">
+                          <span
+                            className={`font-mono text-[11px] px-2 py-0.5 rounded-full border border-[#1E1E1E] ${hasCsv ? 'bg-[#CCF6C5]' : 'bg-white text-[#5F6368]'
+                              }`}
+                          >
+                            {hasCsv
+                              ? `Ready: ${pool.pool.length} participants • ${pool.winners.length} winners`
+                              : 'No CSV uploaded yet'}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <label className="cursor-pointer px-2.5 py-1 rounded-full border-[1.5px] border-[#1E1E1E] bg-[#C3ECF6] font-label text-label-sm">
+                              Import CSV
+                              <input
+                                type="file"
+                                accept=".csv,text/csv"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+                                  const reader = new FileReader();
+                                  reader.onload = () => {
+                                    const text =
+                                      typeof reader.result === 'string'
+                                        ? reader.result
+                                        : '';
+                                    const { participants } = importCsvTextToPool(text);
+                                    savePoolState(draft.eventId, act.id, {
+                                      initialPool: participants,
+                                      pool: participants,
+                                      winners: [],
+                                      absent: [],
+                                    });
+                                    setPoolRefreshTick((t) => t + 1);
+                                  };
+                                  reader.readAsText(file);
+                                  e.target.value = '';
+                                }}
+                                className="hidden"
+                              />
+                            </label>
+                            {hasCsv && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  savePoolState(draft.eventId, act.id, EMPTY_POOL);
+                                  setPoolRefreshTick((t) => t + 1);
+                                }}
+                                className="px-2 py-1 rounded-full border-[1.5px] border-[#1E1E1E] bg-white font-mono text-[11px] text-[#EA4335]"
+                              >
+                                Clear CSV
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-gutter-xs flex-wrap pt-1">
+                          {pool.winners.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => exportWinnersCsv(act, pool.winners)}
+                              className="px-2.5 py-1 rounded-full border-[1.5px] border-[#1E1E1E] bg-white font-label text-label-sm"
+                            >
+                              Export Winners (.csv)
+                            </button>
+                          )}
+                          <a
+                            href={`#/spinner/${encodeURIComponent(act.id)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ml-auto inline-flex items-center gap-1 px-gutter-md py-1 rounded-full border-[1.5px] border-[#1E1E1E] bg-[#4285F4] text-white font-label text-label-sm shadow-[2px_2px_0px_#1E1E1E]"
+                          >
+                            <span>Launch Stage Spinner</span>
+                            <span className="material-symbols-outlined text-[15px]">
+                              open_in_new
+                            </span>
+                          </a>
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
 
                 {/* Inline Edit Inputs (Hidden in Print) */}
                 <div className="w-full flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-subtle no-print">

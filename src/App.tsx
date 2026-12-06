@@ -21,6 +21,7 @@ import { InfoView } from './views/InfoView';
 import { SessionDetailView } from './views/SessionDetailView';
 import { OrganizerView } from './views/OrganizerView';
 import { SpeakersView } from './views/SpeakersView';
+import { StageSpinnerView } from './views/StageSpinnerView';
 
 const PREVIEW_DRAFT_KEY = 'gdg_companion_preview_draft';
 
@@ -28,24 +29,75 @@ interface HashRoute {
   tab: AppTab;
   sessionId: string | null;
   isOrganizer: boolean;
+  spinnerActivityId: string | null;
 }
 
 function parseHashRoute(): HashRoute {
   const hash = window.location.hash.replace(/^#/, '');
   if (hash === '/organizer') {
-    return { tab: 'schedule', sessionId: null, isOrganizer: true };
+    return {
+      tab: 'schedule',
+      sessionId: null,
+      isOrganizer: true,
+      spinnerActivityId: null,
+    };
+  }
+  if (hash.startsWith('/spinner/')) {
+    const id = decodeURIComponent(hash.slice('/spinner/'.length));
+    return {
+      tab: 'schedule',
+      sessionId: null,
+      isOrganizer: false,
+      spinnerActivityId: id || null,
+    };
   }
   if (hash.startsWith('/session/')) {
     const id = decodeURIComponent(hash.slice('/session/'.length));
-    return { tab: 'schedule', sessionId: id || null, isOrganizer: false };
+    return {
+      tab: 'schedule',
+      sessionId: id || null,
+      isOrganizer: false,
+      spinnerActivityId: null,
+    };
   }
-  if (hash === '/speakers') return { tab: 'speakers', sessionId: null, isOrganizer: false };
-  if (hash === '/agenda') return { tab: 'agenda', sessionId: null, isOrganizer: false };
+  if (hash === '/speakers') {
+    return {
+      tab: 'speakers',
+      sessionId: null,
+      isOrganizer: false,
+      spinnerActivityId: null,
+    };
+  }
+  if (hash === '/agenda') {
+    return {
+      tab: 'agenda',
+      sessionId: null,
+      isOrganizer: false,
+      spinnerActivityId: null,
+    };
+  }
   if (hash === '/engage' || hash === '/raffle') {
-    return { tab: 'engage', sessionId: null, isOrganizer: false };
+    return {
+      tab: 'engage',
+      sessionId: null,
+      isOrganizer: false,
+      spinnerActivityId: null,
+    };
   }
-  if (hash === '/info') return { tab: 'info', sessionId: null, isOrganizer: false };
-  return { tab: 'schedule', sessionId: null, isOrganizer: false };
+  if (hash === '/info') {
+    return {
+      tab: 'info',
+      sessionId: null,
+      isOrganizer: false,
+      spinnerActivityId: null,
+    };
+  }
+  return {
+    tab: 'schedule',
+    sessionId: null,
+    isOrganizer: false,
+    spinnerActivityId: null,
+  };
 }
 
 function readPreviewDraft(): EventData | null {
@@ -91,7 +143,7 @@ export function App() {
     if (window.location.hash !== nextHash) {
       window.location.hash = nextHash;
     } else {
-      setRoute({ tab, sessionId: null, isOrganizer: false });
+      setRoute({ tab, sessionId: null, isOrganizer: false, spinnerActivityId: null });
     }
   }, []);
 
@@ -291,6 +343,20 @@ export function App() {
 
   if (!event) return null;
 
+  if (route.spinnerActivityId) {
+    return (
+      <StageSpinnerView
+        event={event}
+        activityId={route.spinnerActivityId}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onSelectActivity={(nextId) => {
+          window.location.hash = `#/spinner/${encodeURIComponent(nextId)}`;
+        }}
+      />
+    );
+  }
+
   const detailSession = route.sessionId
     ? event.sessions.find((s) => s.id === route.sessionId) ?? null
     : null;
@@ -350,12 +416,12 @@ export function App() {
             isLive={
               detailSession
                 ? isSessionLive(
-                    detailSession,
-                    event.date,
-                    now,
-                    demoTime,
-                    event.timezone || 'Europe/Athens'
-                  )
+                  detailSession,
+                  event.date,
+                  now,
+                  demoTime,
+                  event.timezone || 'Europe/Athens'
+                )
                 : false
             }
             isSaved={
