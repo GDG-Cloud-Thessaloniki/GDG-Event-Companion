@@ -21,6 +21,13 @@ const TABS: {
       'bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main',
   },
   {
+    id: 'speakers',
+    label: 'Speakers',
+    icon: 'groups',
+    activeBg:
+      'bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break',
+  },
+  {
     id: 'agenda',
     label: 'My Agenda',
     icon: 'bookmark',
@@ -39,7 +46,7 @@ const TABS: {
     label: 'Info',
     icon: 'info',
     activeBg:
-      'bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break',
+      'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface',
   },
 ];
 
@@ -47,9 +54,9 @@ export function BottomNav({ activeTab, onTabChange, agendaCount, raffleCount }: 
   return (
     <nav
       aria-label="Primary navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-light-surface dark:bg-dark-surface border-t-[1.5px] border-light-outline dark:border-dark-outline px-gutter-sm py-gutter-sm no-print"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-light-surface dark:bg-dark-surface border-t-[1.5px] border-light-outline dark:border-dark-outline px-gutter-xs py-gutter-sm no-print"
     >
-      <ul className="grid grid-cols-4 gap-gutter-xs max-w-md mx-auto">
+      <ul className="grid grid-cols-5 gap-gutter-xs max-w-md mx-auto">
         {TABS.map((tab) => {
           const isActive = activeTab === tab.id;
           const badgeCount =
@@ -74,9 +81,11 @@ export function BottomNav({ activeTab, onTabChange, agendaCount, raffleCount }: 
                 >
                   {tab.icon}
                 </span>
-                <span className="font-label text-label-sm leading-none">{tab.label}</span>
+                <span className="font-label text-[11px] leading-none truncate max-w-full px-0.5">
+                  {tab.label}
+                </span>
                 {badgeCount > 0 && (
-                  <span className="absolute top-0.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-[10px] font-bold flex items-center justify-center tabular-nums">
+                  <span className="absolute top-0.5 right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-[9px] font-bold flex items-center justify-center tabular-nums">
                     {badgeCount}
                   </span>
                 )}

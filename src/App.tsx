@@ -13,6 +13,7 @@ import { QrRaffleView } from './views/QrRaffleView';
 import { InfoView } from './views/InfoView';
 import { SessionDetailView } from './views/SessionDetailView';
 import { OrganizerView } from './views/OrganizerView';
+import { SpeakersView } from './views/SpeakersView';
 
 const PREVIEW_DRAFT_KEY = 'gdg_companion_preview_draft';
 
@@ -31,6 +32,7 @@ function parseHashRoute(): HashRoute {
     const id = decodeURIComponent(hash.slice('/session/'.length));
     return { tab: 'schedule', sessionId: id || null, isOrganizer: false };
   }
+  if (hash === '/speakers') return { tab: 'speakers', sessionId: null, isOrganizer: false };
   if (hash === '/agenda') return { tab: 'agenda', sessionId: null, isOrganizer: false };
   if (hash === '/raffle') return { tab: 'raffle', sessionId: null, isOrganizer: false };
   if (hash === '/info') return { tab: 'info', sessionId: null, isOrganizer: false };
@@ -341,6 +343,15 @@ export function App() {
                 onToggleSave={handleToggleSave}
                 onSelectSession={navigateSession}
                 onNavigateTab={navigateTab}
+              />
+            )}
+
+            {route.tab === 'speakers' && (
+              <SpeakersView
+                event={event}
+                savedSessionIds={savedSessionIds}
+                onToggleSave={handleToggleSave}
+                onSelectSession={navigateSession}
               />
             )}
 

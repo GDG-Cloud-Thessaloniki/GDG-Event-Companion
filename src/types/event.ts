@@ -113,7 +113,7 @@ export interface RaffleEntry {
   status: 'active' | 'completed';
 }
 
-export type AppTab = 'schedule' | 'agenda' | 'raffle' | 'info';
+export type AppTab = 'schedule' | 'speakers' | 'agenda' | 'raffle' | 'info';
 
 export interface DemoTimeConfig {
   enabled: boolean;
