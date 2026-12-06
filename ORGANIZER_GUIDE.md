@@ -53,7 +53,8 @@ git merge main
 ### Configure GitHub Pages Deployment
 1. Open your repository on GitHub → **Settings → Pages**.
 2. Under **Build and deployment → Source**, select **GitHub Actions** *(never select "Deploy from a branch", or Vite's unbuilt `/src/main.tsx` will 404)*.
-3. Push to `main` or any `YYYY-event-name` branch (`20*-*`):
+3. Open **Settings → Environments → `github-pages`** and under **Deployment branches and tags**, select **All branches** (or **No restriction**) — or add `20*-*` — so your `YYYY-event-name` event branches are allowed to deploy (since `.github/workflows/deploy.yml` already excludes `dev`).
+4. Push to `main` or any `YYYY-event-name` branch (`20*-*`):
    ```bash
    git push -u origin 2027-build-with-ai
    ```
