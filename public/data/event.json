@@ -1,0 +1,390 @@
+{
+  "eventId": "gdg-cloud-thessaloniki-devfest-2026",
+  "eventName": "DevFest",
+  "eventYear": "2026",
+  "chapterName": "GDG Cloud Thessaloniki",
+  "location": "OK!Thess",
+  "date": "2026-12-12",
+  "themePreset": "devfest",
+  "info": {
+    "description": "DevFest 2026 by GDG Cloud Thessaloniki brings together developers, cloud architects, AI engineers, and students for a full day of talks, hands-on labs, and community networking at OK!Thess.",
+    "venueName": "OK!Thess Innovation Hub",
+    "venueAddress": "Komotinis 2, Thessaloniki 546 55, Greece",
+    "mapsUrl": "https://maps.google.com/?q=OK!Thess+Komotinis+2+Thessaloniki",
+    "wifi": {
+      "ssid": "OKThess_DevFest26",
+      "password": "BuildWithGDG2026"
+    },
+    "codeOfConduct": "GDG Cloud Thessaloniki is dedicated to providing a harassment-free, welcoming, and inclusive conference experience for everyone regardless of gender, identity, background, or experience level. Be respectful, collaborative, and kind to fellow attendees, speakers, and staff.",
+    "organizers": [
+      {
+        "name": "Dimitris Alexiou",
+        "role": "GDG Cloud Lead",
+        "handle": "@dalexiou"
+      },
+      {
+        "name": "Eleni Papadopoulou",
+        "role": "Program & Speakers Lead",
+        "handle": "@epapadopoulou"
+      },
+      {
+        "name": "Nikos Georgiou",
+        "role": "Workshops & Infra Lead",
+        "handle": "@ngeorgiou"
+      },
+      {
+        "name": "Maria Konstantinou",
+        "role": "Community & Sponsors Lead",
+        "handle": "@mkonstantinou"
+      }
+    ]
+  },
+  "rooms": [
+    {
+      "id": "main",
+      "name": "Track@DevFest (Main)",
+      "shortCode": "HALL A",
+      "colorToken": "main"
+    },
+    {
+      "id": "workshop1",
+      "name": "Workshops Room 1",
+      "shortCode": "LAB 01",
+      "colorToken": "workshop"
+    },
+    {
+      "id": "workshop2",
+      "name": "Workshops Room 2",
+      "shortCode": "LAB 02",
+      "colorToken": "break"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "s-doors",
+      "roomId": "main",
+      "startTime": "10:00",
+      "endTime": "10:30",
+      "durationMinutes": 30,
+      "title": "Doors Opening, Badge Pickup & Espresso",
+      "type": "break",
+      "speakers": [],
+      "abstract": "Arrive at OK!Thess, grab your DevFest 2026 badge and swag kit, connect to the venue Wi-Fi, and enjoy morning espresso with the GDG Cloud Thessaloniki community.",
+      "tags": ["Check-in", "Coffee", "Atrium"]
+    },
+    {
+      "id": "s-keynote",
+      "roomId": "main",
+      "startTime": "10:30",
+      "endTime": "11:15",
+      "durationMinutes": 45,
+      "title": "Opening Keynote: Building the Open AI & Cloud Future",
+      "type": "keynote",
+      "speakers": [
+        {
+          "name": "Dimitris Alexiou",
+          "role": "GDG Cloud Lead",
+          "company": "GDG Cloud Thessaloniki",
+          "avatarUrl": ""
+        }
+      ],
+      "abstract": "Kick off DevFest 2026! We explore how open-weights models, Gemini agentic workflows, and serverless Cloud Run architectures are reshaping software engineering in Northern Greece and beyond.",
+      "tags": ["Keynote", "Cloud", "AI"]
+    },
+    {
+      "id": "s-gemini-agents",
+      "roomId": "main",
+      "startTime": "11:20",
+      "endTime": "12:05",
+      "durationMinutes": 45,
+      "title": "Agentic Workflows with Gemini & Google ADK",
+      "type": "talk",
+      "speakers": [
+        {
+          "name": "Eleni Papadopoulou",
+          "role": "GDE AI & Cloud",
+          "company": "Aegean AI Labs",
+          "avatarUrl": ""
+        }
+      ],
+      "abstract": "Move beyond single-turn prompts. Learn how to design multi-step tool-calling agents with structured outputs, human-in-the-loop checkpoints, and production observability on Vertex AI.",
+      "tags": ["Gemini", "Agents", "Vertex AI"]
+    },
+    {
+      "id": "w-gemma-local",
+      "roomId": "workshop1",
+      "startTime": "11:20",
+      "endTime": "12:50",
+      "durationMinutes": 90,
+      "title": "Hands-On: Fine-Tuning Gemma 3 Locally with LoRA",
+      "type": "workshop",
+      "speakers": [
+        {
+          "name": "Maria Konstantinou",
+          "role": "ML Engineer",
+          "company": "Thessaloniki ML Collective",
+          "avatarUrl": ""
+        }
+      ],
+      "abstract": "Bring your laptop! In this 90-minute lab we prepare a domain-specific dataset, run QLoRA fine-tuning on Gemma 3, evaluate outputs, and export quantized weights for local inference.",
+      "tags": ["Gemma", "Fine-Tuning", "Workshop"]
+    },
+    {
+      "id": "w-flutter-impeller",
+      "roomId": "workshop2",
+      "startTime": "11:20",
+      "endTime": "12:50",
+      "durationMinutes": 90,
+      "title": "Flutter & Impeller: 120fps Cross-Platform UI",
+      "type": "workshop",
+      "speakers": [
+        {
+          "name": "Sofia Karagianni",
+          "role": "Senior Mobile Engineer",
+          "company": "Skyline Apps",
+          "avatarUrl": ""
+        }
+      ],
+      "abstract": "Deep dive into Flutter's Impeller rendering engine, custom fragment shaders, adaptive Material layouts, and profiling frame budgets on real mobile devices.",
+      "tags": ["Flutter", "Mobile", "Workshop"]
+    },
+    {
+      "id": "s-k8s-zero-downtime",
+      "roomId": "main",
+      "startTime": "12:15",
+      "endTime": "13:00",
+      "durationMinutes": 45,
+      "title": "Zero-Downtime Kubernetes & GKE Autopilot Patterns",
+      "type": "talk",
+      "speakers": [
+        {
+          "name": "Nikos Georgiou",
+          "role": "Staff Platform Engineer",
+          "company": "CloudScale EU",
+          "avatarUrl": ""
+        }
+      ],
+      "abstract": "From graceful SIGTERM handling and PodDisruptionBudgets to progressive Gateway API traffic splitting—practical patterns to ship 50 times a day without dropping a single request.",
+      "tags": ["Kubernetes", "GKE", "DevOps"]
+    },
+    {
+      "id": "s-lunch-break",
+      "roomId": "main",
+      "startTime": "13:00",
+      "endTime": "14:00",
+      "durationMinutes": 60,
+      "title": "Lunch Break & Sponsor Booth Crawl",
+      "type": "break",
+      "speakers": [],
+      "abstract": "Refuel with lunch in the OK!Thess atrium, visit sponsor booths, and scan booth QR codes in the QR Raffle tab to collect extra raffle tickets.",
+      "tags": ["Lunch", "Booths", "Raffle"]
+    },
+    {
+      "id": "s-webgpu-chrome",
+      "roomId": "main",
+      "startTime": "14:00",
+      "endTime": "14:45",
+      "durationMinutes": 45,
+      "title": "WebGPU & On-Device AI Inference in Chrome",
+      "type": "talk",
+      "speakers": [
+        {
+          "name": "Kostas Dimitriou",
+          "role": "Web Platform Architect",
+          "company": "NorthWeb Studio",
+          "avatarUrl": ""
+        }
+      ],
+      "abstract": "Run multimodal models directly in the browser with zero backend latency using WebGPU, Transformers.js, and Chrome's built-in Prompt API.",
+      "tags": ["Web", "WebGPU", "Chrome"]
+    },
+    {
+      "id": "w-cloudrun-gpu",
+      "roomId": "workshop1",
+      "startTime": "14:00",
+      "endTime": "15:30",
+      "durationMinutes": 90,
+      "title": "Serverless AI APIs with Cloud Run & GPUs",
+      "type": "workshop",
+      "speakers": [
+        {
+          "name": "Ioannis Petridis",
+          "role": "Cloud Architect",
+          "company": "Hellenic Cloud Partners",
+          "avatarUrl": ""
+        }
+      ],
+      "abstract": "Deploy a containerized open-weights inference service on Cloud Run with NVIDIA L4 GPUs, configure scale-to-zero concurrency, and benchmark cold-start times.",
+      "tags": ["Cloud Run", "GPU", "Workshop"]
+    },
+    {
+      "id": "w-angular-signals",
+      "roomId": "workshop2",
+      "startTime": "14:00",
+      "endTime": "15:30",
+      "durationMinutes": 90,
+      "title": "Modern Reactive Apps with Angular Signals & Zoneless",
+      "type": "workshop",
+      "speakers": [
+        {
+          "name": "Christina Vasileiou",
+          "role": "Frontend Tech Lead",
+          "company": "PixelCraft",
+          "avatarUrl": ""
+        }
+      ],
+      "abstract": "Build ultra-fast zoneless Angular applications using fine-grained Signals, linkedSignal, resource APIs, and incremental hydration.",
+      "tags": ["Angular", "Web", "Workshop"]
+    },
+    {
+      "id": "s-terraform-iac",
+      "roomId": "main",
+      "startTime": "14:55",
+      "endTime": "15:40",
+      "durationMinutes": 45,
+      "title": "Platform Engineering: Policy-as-Code on Google Cloud",
+      "type": "talk",
+      "speakers": [
+        {
+          "name": "Alexandros Makris",
+          "role": "Security & Cloud Lead",
+          "company": "SecOps GR",
+          "avatarUrl": ""
+        }
+      ],
+      "abstract": "How to enforce organization-wide security guardrails with Open Policy Agent, Terraform Cloud Foundation Fabric, and automated drift detection.",
+      "tags": ["Security", "Terraform", "GCP"]
+    },
+    {
+      "id": "s-coffee-afternoon",
+      "roomId": "main",
+      "startTime": "15:40",
+      "endTime": "16:10",
+      "durationMinutes": 30,
+      "title": "Afternoon Coffee, Sweets & Speaker Q&A",
+      "type": "break",
+      "speakers": [],
+      "abstract": "Grab an afternoon coffee and local treats in the courtyard while chatting 1-on-1 with our speakers.",
+      "tags": ["Coffee", "Networking"]
+    },
+    {
+      "id": "s-firebase-genkit",
+      "roomId": "main",
+      "startTime": "16:10",
+      "endTime": "16:55",
+      "durationMinutes": 45,
+      "title": "Full-Stack AI Apps in Production with Firebase Genkit",
+      "type": "talk",
+      "speakers": [
+        {
+          "name": "Georgia Nikolaidou",
+          "role": "Developer Advocate",
+          "company": "Firebase Community",
+          "avatarUrl": ""
+        }
+      ],
+      "abstract": "Build, evaluate, and trace AI-powered TypeScript backends with Firebase Genkit, vector search in Firestore, and real-time streaming UIs.",
+      "tags": ["Firebase", "Genkit", "TypeScript"]
+    },
+    {
+      "id": "s-lightning-panel",
+      "roomId": "main",
+      "startTime": "17:05",
+      "endTime": "17:50",
+      "durationMinutes": 45,
+      "title": "Panel: Tech Careers & Open Source from Thessaloniki to the World",
+      "type": "talk",
+      "speakers": [
+        {
+          "name": "Dimitris Alexiou",
+          "role": "GDG Cloud Lead",
+          "company": "GDG Cloud Thessaloniki",
+          "avatarUrl": ""
+        },
+        {
+          "name": "Eleni Papadopoulou",
+          "role": "GDE AI & Cloud",
+          "company": "Aegean AI Labs",
+          "avatarUrl": ""
+        },
+        {
+          "name": "Nikos Georgiou",
+          "role": "Staff Platform Engineer",
+          "company": "CloudScale EU",
+          "avatarUrl": ""
+        }
+      ],
+      "abstract": "An open candid conversation with local engineers, GDEs, and tech leads on remote engineering, contributing to open source, and growing Thessaloniki's tech ecosystem.",
+      "tags": ["Panel", "Career", "Community"]
+    },
+    {
+      "id": "s-raffle-closing",
+      "roomId": "main",
+      "startTime": "17:55",
+      "endTime": "18:30",
+      "durationMinutes": 35,
+      "title": "Closing Remarks & Live DevFest Grand Raffle Draw",
+      "type": "raffle",
+      "speakers": [
+        {
+          "name": "Maria Konstantinou",
+          "role": "Community & Sponsors Lead",
+          "company": "GDG Cloud Thessaloniki",
+          "avatarUrl": ""
+        }
+      ],
+      "abstract": "Make sure you've scanned your booth QR codes! We wrap up the conference, thank our volunteers and sponsors, and draw the winning ticket numbers live on stage.",
+      "tags": ["Raffle", "Prizes", "Closing"]
+    },
+    {
+      "id": "s-afterparty",
+      "roomId": "main",
+      "startTime": "18:30",
+      "endTime": "19:30",
+      "durationMinutes": 60,
+      "title": "Networking, Pizza & Cold Beers",
+      "type": "break",
+      "speakers": [],
+      "abstract": "Stick around in the OK!Thess courtyard until 19:00+ for hot pizza, cold beers, music, and relaxed community networking.",
+      "tags": ["Pizza", "Beers", "Networking"]
+    }
+  ],
+  "raffles": [
+    {
+      "id": "r-cloud-booth",
+      "code": "GDG-RAFFLE-CLOUD26",
+      "title": "Google Cloud Booth",
+      "sponsor": "Google Cloud",
+      "prize": "Google Cloud Swag Backpack & $200 Credits",
+      "drawTime": "18:00",
+      "status": "active"
+    },
+    {
+      "id": "r-jetbrains",
+      "code": "GDG-RAFFLE-JETBRAINS",
+      "title": "JetBrains Lounge",
+      "sponsor": "JetBrains",
+      "prize": "1-Year All Products Pack License (x3)",
+      "drawTime": "18:05",
+      "status": "active"
+    },
+    {
+      "id": "r-gemini-lab",
+      "code": "GDG-RAFFLE-GEMINI",
+      "title": "AI & Gemini Workshop Check-In",
+      "sponsor": "GDG Cloud Thessaloniki",
+      "prize": "Mechanical Developer Keyboard",
+      "drawTime": "18:10",
+      "status": "active"
+    },
+    {
+      "id": "r-keynote",
+      "code": "GDG-RAFFLE-KEYNOTE",
+      "title": "Opening Keynote Check-In",
+      "sponsor": "OK!Thess",
+      "prize": "DevFest 2026 Limited Hoodie",
+      "drawTime": "13:15",
+      "status": "completed"
+    }
+  ]
+}

@@ -1,0 +1,489 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevFest Thessaloniki 2026 — Schedule</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'google-blue': '#4285F4',
+        'google-green': '#34A853',
+        'google-yellow': '#F9AB00',
+        'google-red': '#EA4335',
+        'light-canvas': '#F0F0F0',
+        'light-on-canvas': '#1E1E1E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1E1E1E',
+        'light-surface-container': '#F7F7F7',
+        'light-on-surface-variant': '#5F6368',
+        'light-outline': '#1E1E1E',
+        'light-outline-subtle': '#D2D5DA',
+        'light-primary': '#1E1E1E',
+        'light-on-primary': '#FFFFFF',
+        'light-track-main': '#C3ECF6',
+        'light-on-track-main': '#1E1E1E',
+        'light-track-workshop': '#CCF6C5',
+        'light-on-track-workshop': '#1E1E1E',
+        'light-track-break': '#FFE7A5',
+        'light-on-track-break': '#1E1E1E',
+        'light-track-raffle': '#F8D8D8',
+        'light-on-track-raffle': '#1E1E1E',
+        'dark-canvas': '#121212',
+        'dark-on-canvas': '#F0F0F0',
+        'dark-surface': '#1E1E1E',
+        'dark-on-surface': '#F0F0F0',
+        'dark-surface-container': '#262626',
+        'dark-on-surface-variant': '#B0B3B8',
+        'dark-outline': '#3C4043',
+        'dark-outline-subtle': '#2F3134',
+        'dark-primary': '#F0F0F0',
+        'dark-on-primary': '#121212',
+        'dark-track-main': '#1A3A4A',
+        'dark-on-track-main': '#C3ECF6',
+        'dark-track-workshop': '#1B3B24',
+        'dark-on-track-workshop': '#CCF6C5',
+        'dark-track-break': '#3D3112',
+        'dark-on-track-break': '#FFE7A5',
+        'dark-track-raffle': '#421F21',
+        'dark-on-track-raffle': '#F8D8D8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-canvas dark:bg-dark-canvas text-light-on-canvas dark:text-dark-on-canvas antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col bg-light-canvas dark:bg-dark-canvas" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-30 bg-light-canvas dark:bg-dark-canvas border-b-[1.5px] border-light-outline dark:border-dark-outline px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm flex-wrap">
+        <span class="font-display text-title-md text-light-on-canvas dark:text-dark-on-canvas" data-design-text-token="title-md">
+          <span class="font-mono text-light-on-surface-variant dark:text-dark-on-surface-variant">{</span> DevFest <span class="font-mono text-light-on-surface-variant dark:text-dark-on-surface-variant">}</span>
+        </span>
+        <span class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Thessaloniki</span>
+        <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break tabular-nums" data-design-text-token="mono-sm">2026</span>
+      </div>
+      <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change shrink-0">
+        <span id="theme-icon" class="material-symbols-outlined text-[20px]">dark_mode</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-gutter-lg pt-gutter-lg pb-24 flex flex-col gap-gutter-lg">
+      <!-- Page Title & Code Glyph Accent -->
+      <section class="flex items-center justify-between gap-gutter-sm">
+        <div>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">// DAY 01 • OCT 17</span>
+          <h1 class="font-headline text-headline-lg-mobile text-light-on-canvas dark:text-dark-on-canvas mt-gutter-xs" data-design-text-token="headline-lg-mobile">Conference Schedule</h1>
+        </div>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">&lt;3 tracks /&gt;</span>
+      </section>
+
+      <!-- Room/Track Selector Pills -->
+      <section aria-label="Room selector" class="flex flex-col gap-gutter-sm">
+        <div id="room-pills" class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-gutter-xs">
+          <button data-room="all" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="room-pill inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">All Rooms</span>
+          </button>
+          <button data-room="main" data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="room-pill inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary whitespace-nowrap transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Track@DevFest (Main)</span>
+          </button>
+          <button data-room="workshop1" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="room-pill inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Workshops Room 1</span>
+          </button>
+          <button data-room="workshop2" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="room-pill inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Workshops Room 2</span>
+          </button>
+        </div>
+
+        <!-- Quick Filter Chips -->
+        <div id="filter-chips" class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar">
+          <button data-filter="live" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" aria-pressed="false" type="button" class="quick-chip inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle whitespace-nowrap">
+            <span class="w-2 h-2 rounded-full bg-google-red" aria-hidden="true"></span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Live Now</span>
+          </button>
+          <button data-filter="talk" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="quick-chip inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Talks</span>
+          </button>
+          <button data-filter="workshop" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="quick-chip inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Workshops</span>
+          </button>
+          <button data-filter="break" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="quick-chip inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Breaks</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Timeline Feed -->
+      <section aria-label="Session timeline" id="timeline-feed" class="flex flex-col gap-gutter-md">
+        <!-- Card 1: Keynote (Main Track) -->
+        <article data-session-id="s1" data-room="main" data-type="talk" data-live="false" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="session-card rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-md cursor-pointer hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-md">09:30 - 10:15</span>
+                <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break" data-design-text-token="label-sm">Keynote</span>
+              </div>
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="title-md">Opening Keynote: Building the Open AI Future</h2>
+            </div>
+            <button type="button" aria-label="Toggle favourite" class="fav-btn inline-flex items-center justify-center w-9 h-9 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-google-red shrink-0" data-fav="true">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+            </button>
+          </header>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7f5c93E0QG7xZlvpGuqB4Qt--xlbmx4YG7N9vm4E6l-dgxHjtFi9elT6KJyJ06Kee2X9br3zTgYVjy_--UzOlje4qFKifYMpJ4OOCGsFYpWR6QorhBhGBT4DHjfAhnBLT9zBSmjCMBouOxYlSCXaY5dgxPL6x03TUOPPFbFWbuGT5wx5cBf4i9ndUYz54zSzUB9poHCcMsRcKg8xK9VphStdLKqzqmKkLxto4kFdbMiyr2S7yMTXYCQ" alt="Dimitris Alexiou" class="w-8 h-8 rounded-full object-cover border-[1.5px] border-light-outline dark:border-dark-outline">
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Dimitris Alexiou</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">GDG Cloud Lead</span>
+              </div>
+            </div>
+            <span class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main whitespace-nowrap" data-design-text-token="label-sm">Main Track</span>
+          </div>
+        </article>
+
+        <!-- Card 2: Morning Coffee Break (Pastel Yellow) -->
+        <article data-session-id="b1" data-room="main" data-type="break" data-live="false" class="session-card rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-10 h-10 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">coffee</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">10:15 - 10:45</span>
+              <h2 class="font-title text-title-md" data-design-text-token="title-md">Morning Espresso &amp; Networking</h2>
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">Main Atrium • Grab a badge &amp; say hi</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Live Now Session (Main Track) -->
+        <article data-session-id="s2" data-room="main" data-type="talk" data-live="true" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="session-card rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-md shadow-[2px_2px_0px_#1E1E1E] dark:shadow-none cursor-pointer hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-md">10:45 - 11:30</span>
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle font-label text-label-sm" data-design-text-token="label-sm">
+                  <span class="w-2 h-2 rounded-full bg-google-red" aria-hidden="true"></span>
+                  Live
+                </span>
+              </div>
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="title-md">Agentic Workflows with Gemini 2.5</h2>
+            </div>
+            <button type="button" aria-label="Toggle favourite" class="fav-btn inline-flex items-center justify-center w-9 h-9 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-google-red shrink-0" data-fav="true">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+            </button>
+          </header>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCLJg6GffgmfkxKQ2GHNt4LCVXQdiXw353nYbY9fcIDofDDB-_IylPFPeqH-1weTIXWzsEPZxoILG54QiXLEk6mhWlNCK3QdOIUfH3emQqQd_NeZSJKkA8P6tLrA8jMWU4ZuPrZ8Nx8eOYdzTA16AoHQTsTeMO2pISwHTgRNsnESoNHfv7g1000LVGz8OEgBlTA25npm4bGjU84dsVk5Nw4gYcBe1hcMscrpMQbw_rCPPFZFBqnhA" alt="Eleni Papadopoulou" class="w-8 h-8 rounded-full object-cover border-[1.5px] border-light-outline dark:border-dark-outline">
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Eleni Papadopoulou</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">GDE AI &amp; Cloud</span>
+              </div>
+            </div>
+            <span class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main whitespace-nowrap" data-design-text-token="label-sm">Main Track</span>
+          </div>
+        </article>
+
+        <!-- Card 4: Main Track Talk -->
+        <article data-session-id="s3" data-room="main" data-type="talk" data-live="false" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="session-card rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-md cursor-pointer hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-md">11:45 - 12:30</span>
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="title-md">Zero-Downtime Kubernetes Multi-Region</h2>
+            </div>
+            <button type="button" aria-label="Toggle favourite" class="fav-btn inline-flex items-center justify-center w-9 h-9 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" data-fav="false">
+              <span class="material-symbols-outlined text-[20px]">favorite</span>
+            </button>
+          </header>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBTa4WU8lIDG3sMhpNtz0YGypWHlvxidXKhSFijiflcr-231x-HAVcKoLZ6sGwz4flUNv4Xha2QU-seWY5G3jYIujW5pRE6VCFSa6gCqIK7l3LU0y51-xdhx7IYIw5SUR4QeMc1cbAWfMBOKs3H08-rLdIi1D_D32LfpnbitDMeP-Pu4obXn98uZC5pLiq2lWgcd39PukFNTf1PIWz5Bh1_ABUWSKAIVCTzpziF_JOyD6yZbSW9Kw" alt="Nikos Georgiou" class="w-8 h-8 rounded-full object-cover border-[1.5px] border-light-outline dark:border-dark-outline">
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Nikos Georgiou</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Staff Platform Engineer</span>
+              </div>
+            </div>
+            <span class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main whitespace-nowrap" data-design-text-token="label-sm">Main Track</span>
+          </div>
+        </article>
+
+        <!-- Card 5: Pizza Lunch Break (Pastel Yellow) -->
+        <article data-session-id="b2" data-room="main" data-type="break" data-live="false" class="session-card rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-10 h-10 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">local_pizza</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">12:30 - 13:30</span>
+              <h2 class="font-title text-title-md" data-design-text-token="title-md">Pizza &amp; Sponsor Booth Crawl</h2>
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">Sponsor Hall • Scan QR codes for raffle</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 6: Workshop Room 1 (hidden by default when Track@DevFest Main is active, shown when All Rooms or Workshop 1 selected) -->
+        <article data-session-id="w1" data-room="workshop1" data-type="workshop" data-live="true" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="session-card hidden rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-md cursor-pointer hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-md">10:45 - 12:15</span>
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="title-md">Hands-on: Fine-Tuning Gemma 3 Locally</h2>
+            </div>
+            <button type="button" aria-label="Toggle favourite" class="fav-btn inline-flex items-center justify-center w-9 h-9 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-google-red shrink-0" data-fav="true">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+            </button>
+          </header>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCvb_6PVwG7Vq509aqJCkUGSpFhwfW3olenWCEaVHrqj0nmDD7eHrMi-Sa0cQ8InwQwgBXCzZC6KvbKUbMhUiU1izU75yTI_EFEI7QWqpwhh0maWNDhk-Oe88NIp79nz4YUs5-6Z9gZUBLlqRfRZ6B4FlVK9qLOvr1Ams1d7mazye1l2JRxRnqscu206rllhCpkyRoetVk7zJD4x93GjhXPGubJT5UGTGCWB12ruFzs7NLk4MjDOA" alt="Maria Konstantinou" class="w-8 h-8 rounded-full object-cover border-[1.5px] border-light-outline dark:border-dark-outline">
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Maria Konstantinou</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">ML Research Engineer</span>
+              </div>
+            </div>
+            <span class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-workshop dark:bg-dark-track-workshop text-light-on-track-workshop dark:text-dark-on-track-workshop whitespace-nowrap" data-design-text-token="label-sm">Workshops 1</span>
+          </div>
+        </article>
+
+        <!-- Card 7: Workshop Room 2 -->
+        <article data-session-id="w2" data-room="workshop2" data-type="workshop" data-live="true" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="session-card hidden rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-md cursor-pointer hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-md">10:45 - 12:15</span>
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="title-md">Flutter 4.0 &amp; Impeller Deep Dive</h2>
+            </div>
+            <button type="button" aria-label="Toggle favourite" class="fav-btn inline-flex items-center justify-center w-9 h-9 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" data-fav="false">
+              <span class="material-symbols-outlined text-[20px]">favorite</span>
+            </button>
+          </header>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBX037yFuJtzGYYIvwUPgv6Fukb1p9rlP-TguybTTwMTeDD41bIfypIfdRrQfbALIyyO4uFhZfsvbNH6JzughJyj4G8Pr7gzefdEn4X37gqEd7IZTsiPZd93DN8VoQeq83kEYJ4_uEr4iogPWxgUOvrJ8FdEaElXaywhfYf3Tyz4ZZI7BeYCZ8aNWYfljPpriEoeqqAvIYs-Ew61k6C1bGjHLejg41af8iqK41HC4w8PWARMKu3Ug" alt="Sofia Karagianni" class="w-8 h-8 rounded-full object-cover border-[1.5px] border-light-outline dark:border-dark-outline">
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Sofia Karagianni</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Staff Mobile Engineer</span>
+              </div>
+            </div>
+            <span class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-workshop dark:bg-dark-track-workshop text-light-on-track-workshop dark:text-dark-on-track-workshop whitespace-nowrap" data-design-text-token="label-sm">Workshops 2</span>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-light-surface dark:bg-dark-surface border-t-[1.5px] border-light-outline dark:border-dark-outline px-gutter-sm py-gutter-sm">
+      <ul class="grid grid-cols-4 gap-gutter-xs">
+        <li>
+          <a href="../schedule-light/MainScheduleLight.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">calendar_month</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Schedule</span>
+          </a>
+        </li>
+        <li>
+          <a href="../my-agenda/MyAgenda.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[20px]">bookmark</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">My Agenda</span>
+          </a>
+        </li>
+        <li>
+          <a href="../qr-raffle/QrRaffle.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">QR Raffle</span>
+          </a>
+        </li>
+        <li>
+          <a href="../desktop-schedule/DesktopSchedule.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[20px]">info</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Info</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Session Detail Modal -->
+    <dialog id="session-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="modal-title" aria-describedby="modal-meta modal-abstract" class="w-full max-w-md rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface p-gutter-xl shadow-[4px_4px_0px_#1E1E1E] dark:shadow-none">
+      <header class="flex items-start justify-between gap-gutter-md mb-gutter-lg">
+        <div>
+          <span id="modal-room-badge" class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main" data-design-text-token="label-sm">Main Track</span>
+          <h2 id="modal-title" class="font-headline text-headline-lg-mobile mt-gutter-sm" data-design-text-token="headline-lg-mobile">Agentic Workflows with Gemini 2.5</h2>
+          <p id="modal-meta" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-gutter-xs tabular-nums" data-design-text-token="mono-sm">10:45 - 11:30 • Auditorium A</p>
+        </div>
+        <button id="modal-close" type="button" aria-label="Close dialog" class="inline-flex items-center justify-center w-9 h-9 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface shrink-0">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+      <div class="flex flex-col gap-gutter-md mb-gutter-xl">
+        <p id="modal-abstract" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+          Learn how to architect deterministic tool-calling pipelines, structured outputs, and multi-step reasoning agents using Gemini 2.5 and Cloud Run.
+        </p>
+        <div class="p-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container flex items-center gap-gutter-md">
+          <img id="modal-avatar" src="https://lh3.googleusercontent.com/aida/ALJJyrCLJg6GffgmfkxKQ2GHNt4LCVXQdiXw353nYbY9fcIDofDDB-_IylPFPeqH-1weTIXWzsEPZxoILG54QiXLEk6mhWlNCK3QdOIUfH3emQqQd_NeZSJKkA8P6tLrA8jMWU4ZuPrZ8Nx8eOYdzTA16AoHQTsTeMO2pISwHTgRNsnESoNHfv7g1000LVGz8OEgBlTA25npm4bGjU84dsVk5Nw4gYcBe1hcMscrpMQbw_rCPPFZFBqnhA" alt="Speaker" class="w-10 h-10 rounded-full object-cover border-[1.5px] border-light-outline dark:border-dark-outline">
+          <div>
+            <p id="modal-speaker" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Eleni Papadopoulou</p>
+            <p id="modal-bio" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Google Developer Expert in AI &amp; Cloud, leading applied LLM systems in Thessaloniki.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="flex items-center justify-end gap-gutter-md">
+        <button id="modal-cta" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-[2px_2px_0px_#1E1E1E] dark:shadow-none">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark_add</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Add to My Agenda</span>
+        </button>
+      </footer>
+    </dialog>
+  </div>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      themeBtn.addEventListener('click', () => {
+        const isDark = html.classList.toggle('dark');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      });
+
+      let activeRoom = 'main';
+      let activeFilter = null;
+      const cards = Array.from(document.querySelectorAll('.session-card'));
+      const roomPills = Array.from(document.querySelectorAll('.room-pill'));
+      const quickChips = Array.from(document.querySelectorAll('.quick-chip'));
+
+      function renderSchedule() {
+        cards.forEach((card) => {
+          const roomMatch = activeRoom === 'all' || card.dataset.room === activeRoom;
+          let filterMatch = true;
+          if (activeFilter === 'live') filterMatch = card.dataset.live === 'true';
+          else if (activeFilter) filterMatch = card.dataset.type === activeFilter;
+          card.classList.toggle('hidden', !(roomMatch && filterMatch));
+        });
+      }
+
+      roomPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeRoom = pill.dataset.room;
+          roomPills.forEach((p) => {
+            const on = p === pill;
+            p.setAttribute('aria-pressed', String(on));
+            p.classList.toggle('bg-light-primary', on);
+            p.classList.toggle('dark:bg-dark-primary', on);
+            p.classList.toggle('text-light-on-primary', on);
+            p.classList.toggle('dark:text-dark-on-primary', on);
+            p.classList.toggle('bg-light-surface', !on);
+            p.classList.toggle('dark:bg-dark-surface', !on);
+            p.classList.toggle('text-light-on-surface', !on);
+            p.classList.toggle('dark:text-dark-on-surface', !on);
+          });
+          renderSchedule();
+        });
+      });
+
+      quickChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const f = chip.dataset.filter;
+          activeFilter = activeFilter === f ? null : f;
+          quickChips.forEach((c) => {
+            const on = c.dataset.filter === activeFilter;
+            c.setAttribute('aria-pressed', String(on));
+          });
+          renderSchedule();
+        });
+      });
+
+      document.querySelectorAll('.fav-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isFav = btn.dataset.fav === 'true';
+          btn.dataset.fav = String(!isFav);
+          const icon = btn.querySelector('.material-symbols-outlined');
+          icon.style.fontVariationSettings = !isFav ? "'FILL' 1" : "'FILL' 0";
+          btn.classList.toggle('text-google-red', !isFav);
+          btn.classList.toggle('text-light-on-surface-variant', isFav);
+          btn.classList.toggle('dark:text-dark-on-surface-variant', isFav);
+        });
+      });
+
+      const modal = document.getElementById('session-modal');
+      const modalClose = document.getElementById('modal-close');
+      cards.forEach((card) => {
+        if (card.dataset.type === 'break') return;
+        card.addEventListener('click', () => {
+          const title = card.querySelector('h2').textContent;
+          const time = card.querySelector('.font-mono').textContent;
+          document.getElementById('modal-title').textContent = title;
+          document.getElementById('modal-meta').textContent = time + ' • DevFest Venue';
+          modal.showModal();
+        });
+      });
+      modalClose.addEventListener('click', () => modal.close());
+      document.getElementById('modal-cta').addEventListener('click', () => modal.close());
+    })();
+  </script>
+
+
+</body></html>
