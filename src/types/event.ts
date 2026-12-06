@@ -56,6 +56,20 @@ export interface Organizer {
   handle?: string;
 }
 
+export interface ChapterSocials {
+  website?: string;
+  linkedin?: string;
+  instagram?: string;
+  github?: string;
+}
+
+export interface ChapterInfo {
+  name: string;
+  logoUrl?: string;
+  description: string;
+  socials?: ChapterSocials;
+}
+
 export interface EventInfo {
   description: string;
   venueName: string;
@@ -75,10 +89,13 @@ export interface EventData {
   eventYear: string;
   chapterName: string;
   location: string;
+  venueAddress?: string;
+  googleMapsUrl?: string;
   date: string;
   timezone?: string;
   logoUrl?: string;
   themePreset: ThemePreset;
+  chapter?: ChapterInfo;
   info: EventInfo;
   rooms: Room[];
   sessions: Session[];

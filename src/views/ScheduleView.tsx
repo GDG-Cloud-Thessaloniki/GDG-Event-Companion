@@ -252,7 +252,7 @@ export function ScheduleView({
               <h2 className="font-headline text-headline-lg-mobile">No Matching Sessions</h2>
               <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose">
                 {typeFilter === 'live'
-                  ? 'No sessions are currently live right now. Enable Demo Live Time in the Info tab to preview live sessions.'
+                  ? 'No sessions are currently live right now. Check back during event hours!'
                   : 'Try clearing your room or type filters to view the full conference schedule.'}
               </p>
               <button

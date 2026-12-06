@@ -51,11 +51,14 @@ Every detail of the app is driven by [`public/data/event.json`](public/data/even
 | `eventName` | `"DevFest"` | Event brand name shown in the header and browser title. |
 | `eventYear` | `"2026"` | Year badge shown in the header and `.ics` calendar export. |
 | `chapterName` | `"GDG Cloud Thessaloniki"` | Chapter identity shown in header, footer, Info tab, and `<title>`. |
-| `location` | `"OK!Thess"` | Venue/city pill in the header and `.ics` calendar location. |
+| `location` | `"OK!Thess"` | Venue name pill in the header and Info screen. |
+| `venueAddress` | `"Komotinis 2, Thessaloniki 546 55"` | Full street address displayed on the Venue card in the Info tab. |
+| `googleMapsUrl` | `"https://maps.google.com/?q=OK!Thess"` | Direct Google Maps link for the **"Open in Google Maps"** button in the Info tab. |
 | `date` | `"2026-12-12"` | Event date in `YYYY-MM-DD` format (used for **LIVE NOW** detection). |
 | `timezone` | `"Europe/Athens"` | Optional IANA timezone (defaults to `"Europe/Athens"`). Ensures **LIVE NOW** highlights match the venue clock even if an attendee's device is set to another timezone. |
 | `logoUrl` | `"./assets/logo.svg"` | Path or URL to your chapter/event logo (`.png`, `.jpg`, `.svg`, `.webp`). |
 | `themePreset` | `"devfest"` | `"devfest"` \| `"build-with-ai"` \| `"default"`. |
+| `chapter` | `{ name, logoUrl, description, socials }` | Drives the **Host Chapter Profile Card** on the public Info screen (supports `website`, `linkedin`, `instagram`, `github` pill links). |
 
 ---
 
@@ -92,8 +95,18 @@ Available `colorToken` values: `"main"` (Pastel Blue), `"workshop"` (Pastel Gree
 
 ## 4. Adding Speakers, Photos & Descriptions
 
-Place speaker headshots inside `public/assets/speakers/` (e.g., `public/assets/speakers/eleni.jpg`) and reference them with relative paths (`"./assets/speakers/eleni.jpg"`).
+Store speaker headshots inside a year/event-scoped folder so multiple event branches stay cleanly organized:
 
+```text
+public/assets/speakers/<eventId>/<speaker-name>.jpg
+```
+
+For example: `public/assets/speakers/devfest-thessaloniki-2026/eleni-papadopoulou.jpg`, referenced in `public/data/event.json` as:
+```json
+"avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/eleni-papadopoulou.jpg"
+```
+
+- **Local Photo Preview in `#/organizer`**: In the **Sessions & Speakers** tab, use **Preview Local Photo** to test a local image before committing the `.jpg`/`.png` file to Git.
 - **Automatic Initials Fallback**: If `avatarUrl` is empty `""` or fails to load offline, the app renders a Neo-Brutalist circular initials badge in Google pastel colors.
 - **Dedicated Session Detail Screen (`#/session/:id`)**: Clicking any session card opens `#/session/:id`, which renders:
   - Multi-paragraph `abstract` (separate paragraphs with `\n\n`).
@@ -113,9 +126,10 @@ The Organizer Studio is **unlisted**—there are no admin links in the public at
    - **Rooms (1–3)**: Add, rename, recolor, or remove tracks.
    - **Sessions & Speakers**: Add, reorder (`↑` / `↓`), edit, or delete sessions and speaker profiles.
    - **Raffles & QR Sheet**: Add sponsor raffles and click **Print QR Sheet** to print high-contrast QR cards for registration desks and sponsor booths.
-4. **Simulate Event Time & Preview**:
-   - Toggle **Simulate Event Time** in `#/organizer` (or in the **Info** tab) to test `10:45`, `11:30`, `14:15`, etc.
-   - Click **Preview Live in App** to temporarily store your draft in `sessionStorage` and verify **LIVE NOW** highlights, progress bars, and **Jump to Live** across the app.
+4. **Simulate Event Time & Preview (Organizer-Only)**:
+   - Attendees never see debug or time-simulation controls in the public UI.
+   - Toggle **Simulate Event Time** inside `#/organizer` to test `10:45`, `11:30`, `14:15`, etc.
+   - Click **Preview Live in App** to temporarily store your draft in `sessionStorage` and verify **LIVE NOW** highlights, progress bars, and **Jump to Live** across the app. Click **Exit Preview Mode** in the top banner when done.
 5. **Download & Commit**: Click **Download `event.json`**, replace `public/data/event.json` in your event branch, and push to GitHub.
 
 ---

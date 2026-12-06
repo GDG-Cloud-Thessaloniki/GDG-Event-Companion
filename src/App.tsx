@@ -116,7 +116,14 @@ export function App() {
       // Ignore
     }
     setPreviewDraft(null);
-  }, []);
+    setDemoTime({ enabled: false, time: '11:30' });
+    if (event) {
+      writeStorage(getNamespacedKey(event.eventId, 'demo_time'), {
+        enabled: false,
+        time: '11:30',
+      });
+    }
+  }, [event]);
 
   // Load namespaced state once event is ready
   useEffect(() => {
@@ -265,14 +272,12 @@ export function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         agendaCount={savedSessionIds.length}
-        demoTime={demoTime}
-        onOpenInfo={() => navigateTab('info')}
       />
 
       {previewDraft && !route.isOrganizer && (
         <div className="bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break border-b-[1.5px] border-light-outline dark:border-dark-outline px-gutter-lg py-gutter-xs flex items-center justify-between gap-gutter-sm flex-wrap no-print">
           <span className="font-mono text-mono-sm">
-            PREVIEW MODE: Viewing unsaved organizer draft from sessionStorage
+            PREVIEW MODE{demoTime.enabled ? ` • Simulated Time ${demoTime.time}` : ''}: Viewing organizer draft
           </span>
           <div className="flex items-center gap-gutter-sm">
             <a
@@ -284,9 +289,9 @@ export function App() {
             <button
               type="button"
               onClick={handleClearPreview}
-              className="font-label text-label-sm underline"
+              className="px-gutter-md py-0.5 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm"
             >
-              Exit Preview
+              Exit Preview Mode
             </button>
           </div>
         </div>
@@ -359,13 +364,7 @@ export function App() {
               />
             )}
 
-            {route.tab === 'info' && (
-              <InfoView
-                event={event}
-                demoTime={demoTime}
-                onChangeDemoTime={handleChangeDemoTime}
-              />
-            )}
+            {route.tab === 'info' && <InfoView event={event} />}
           </>
         )}
       </main>
@@ -378,17 +377,7 @@ export function App() {
               {event.chapterName} • {event.eventName} {event.eventYear}
               {' }'}
             </span>
-            <button
-              type="button"
-              onClick={() =>
-                handleChangeDemoTime({ ...demoTime, enabled: !demoTime.enabled })
-              }
-              className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
-            >
-              {demoTime.enabled
-                ? `Demo Live Time: ON (${demoTime.time})`
-                : 'Demo Live Time: OFF'}
-            </button>
+            <span>{event.location}</span>
           </footer>
 
           <BottomNav

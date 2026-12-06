@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AppTab, DemoTimeConfig, EventData } from '../types/event';
+import { AppTab, EventData } from '../types/event';
 import { ThemeMode } from '../hooks/useTheme';
 
 interface HeaderProps {
@@ -9,8 +9,6 @@ interface HeaderProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   agendaCount: number;
-  demoTime: DemoTimeConfig;
-  onOpenInfo: () => void;
 }
 
 const NAV_ITEMS: { id: AppTab; label: string }[] = [
@@ -27,8 +25,6 @@ export function Header({
   theme,
   onToggleTheme,
   agendaCount,
-  demoTime,
-  onOpenInfo,
 }: HeaderProps) {
   const [logoError, setLogoError] = useState(false);
 
@@ -71,18 +67,6 @@ export function Header({
         <span className="sm:hidden font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break tabular-nums">
           {event.eventYear}
         </span>
-
-        {demoTime.enabled && (
-          <button
-            type="button"
-            onClick={onOpenInfo}
-            title="Demo Live Time is active — click to adjust"
-            className="hidden sm:inline-flex items-center gap-gutter-xs font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle tabular-nums"
-          >
-            <span className="w-2 h-2 rounded-full bg-google-red" aria-hidden="true" />
-            DEMO {demoTime.time}
-          </button>
-        )}
       </div>
 
       <div className="flex items-center gap-gutter-sm shrink-0">

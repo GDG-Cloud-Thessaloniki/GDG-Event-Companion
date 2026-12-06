@@ -4,10 +4,23 @@
   "eventYear": "2026",
   "chapterName": "GDG Cloud Thessaloniki",
   "location": "OK!Thess",
+  "venueAddress": "Komotinis 2, Thessaloniki 546 55, Greece",
+  "googleMapsUrl": "https://maps.google.com/?q=OK!Thess+Komotinis+2+Thessaloniki",
   "date": "2026-12-12",
   "timezone": "Europe/Athens",
   "logoUrl": "./assets/logo.svg",
   "themePreset": "devfest",
+  "chapter": {
+    "name": "GDG Cloud Thessaloniki",
+    "logoUrl": "./assets/logo.svg",
+    "description": "GDG Cloud Thessaloniki is an open community of developers, cloud architects, and tech enthusiasts in Northern Greece exploring Google Cloud, AI, and modern software engineering.",
+    "socials": {
+      "website": "https://gdg.community.dev/gdg-cloud-thessaloniki/",
+      "linkedin": "https://www.linkedin.com/company/gdg-cloud-thessaloniki/",
+      "instagram": "https://www.instagram.com/gdgcloudthessaloniki/",
+      "github": "https://github.com/gdg-cloud-thessaloniki"
+    }
+  },
   "info": {
     "description": "DevFest 2026 by GDG Cloud Thessaloniki brings together developers, cloud architects, AI engineers, and students for a full day of talks, hands-on labs, and community networking at OK!Thess.",
     "venueName": "OK!Thess Innovation Hub",
@@ -87,7 +100,7 @@
           "name": "Dimitris Alexiou",
           "role": "GDG Cloud Lead",
           "company": "GDG Cloud Thessaloniki",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/dimitris-alexiou.jpg",
           "bio": "Dimitris leads GDG Cloud Thessaloniki and works as a Principal Cloud Architect helping European engineering teams adopt Kubernetes, serverless runtimes, and production generative AI.",
           "socials": {
             "github": "https://github.com/gdg-cloud-thessaloniki",
@@ -111,7 +124,7 @@
           "name": "Eleni Papadopoulou",
           "role": "GDE AI & Cloud",
           "company": "Aegean AI Labs",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/eleni-papadopoulou.jpg",
           "bio": "Eleni is a Google Developer Expert in AI & Cloud and co-founder of Aegean AI Labs. She specializes in multi-agent orchestration, evaluation pipelines, and reliable LLM tooling.",
           "socials": {
             "github": "https://github.com",
@@ -136,7 +149,7 @@
           "name": "Maria Konstantinou",
           "role": "ML Engineer",
           "company": "Thessaloniki ML Collective",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/maria-konstantinou.jpg",
           "bio": "Maria is a Machine Learning Engineer focused on parameter-efficient fine-tuning, model quantization, and running open-weights models on consumer hardware.",
           "socials": {
             "github": "https://github.com",
@@ -160,7 +173,7 @@
           "name": "Sofia Karagianni",
           "role": "Senior Mobile Engineer",
           "company": "Skyline Apps",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/sofia-karagianni.jpg",
           "bio": "Sofia has been building cross-platform mobile apps since Flutter 1.0, focusing on custom shaders, animations, and buttery-smooth 120fps rendering.",
           "socials": {
             "github": "https://github.com",
@@ -184,7 +197,7 @@
           "name": "Nikos Georgiou",
           "role": "Staff Platform Engineer",
           "company": "CloudScale EU",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/nikos-georgiou.jpg",
           "bio": "Nikos designs high-availability Kubernetes platforms across multi-region Google Cloud clusters and contributes to CNCF observability tooling.",
           "socials": {
             "github": "https://github.com",
@@ -220,7 +233,7 @@
           "name": "Kostas Dimitriou",
           "role": "Web Platform Architect",
           "company": "NorthWeb Studio",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/kostas-dimitriou.jpg",
           "bio": "Kostas builds client-side web applications powered by WebAssembly, WebGPU, and modern browser APIs with a focus on offline-first performance.",
           "socials": {
             "github": "https://github.com",
@@ -244,7 +257,7 @@
           "name": "Ioannis Petridis",
           "role": "Cloud Architect",
           "company": "Hellenic Cloud Partners",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/ioannis-petridis.jpg",
           "bio": "Ioannis specializes in serverless compute, container optimization, and cost-efficient GPU inference on Google Cloud Run.",
           "socials": {
             "linkedin": "https://linkedin.com"
@@ -267,7 +280,7 @@
           "name": "Christina Vasileiou",
           "role": "Frontend Tech Lead",
           "company": "PixelCraft",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/christina-vasileiou.jpg",
           "bio": "Christina leads frontend architecture at PixelCraft, mentoring teams on Angular Signals, design systems, and web accessibility.",
           "socials": {
             "github": "https://github.com",
@@ -291,7 +304,7 @@
           "name": "Alexandros Makris",
           "role": "Security & Cloud Lead",
           "company": "SecOps GR",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/alexandros-makris.jpg",
           "bio": "Alexandros helps regulated fintech and SaaS companies automate cloud compliance with Terraform, Open Policy Agent, and Google Cloud IAM.",
           "socials": {
             "linkedin": "https://linkedin.com"
@@ -326,7 +339,7 @@
           "name": "Georgia Nikolaidou",
           "role": "Developer Advocate",
           "company": "Firebase Community",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/georgia-nikolaidou.jpg",
           "bio": "Georgia builds full-stack TypeScript and Firebase applications and loves teaching developers how to ship AI features with strong evaluation suites.",
           "socials": {
             "github": "https://github.com",
@@ -350,7 +363,7 @@
           "name": "Dimitris Alexiou",
           "role": "GDG Cloud Lead",
           "company": "GDG Cloud Thessaloniki",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/dimitris-alexiou.jpg",
           "bio": "Principal Cloud Architect & GDG Cloud Thessaloniki Lead.",
           "socials": { "linkedin": "https://linkedin.com" }
         },
@@ -358,7 +371,7 @@
           "name": "Eleni Papadopoulou",
           "role": "GDE AI & Cloud",
           "company": "Aegean AI Labs",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/eleni-papadopoulou.jpg",
           "bio": "Google Developer Expert in AI & Cloud and co-founder of Aegean AI Labs.",
           "socials": { "x": "https://x.com" }
         },
@@ -366,7 +379,7 @@
           "name": "Nikos Georgiou",
           "role": "Staff Platform Engineer",
           "company": "CloudScale EU",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/nikos-georgiou.jpg",
           "bio": "Staff Platform Engineer & CNCF contributor.",
           "socials": { "github": "https://github.com" }
         }
@@ -387,7 +400,7 @@
           "name": "Maria Konstantinou",
           "role": "Community & Sponsors Lead",
           "company": "GDG Cloud Thessaloniki",
-          "avatarUrl": "",
+          "avatarUrl": "./assets/speakers/devfest-thessaloniki-2026/dimitris-alexiou.jpg",
           "bio": "ML Engineer and Community & Sponsors Lead at GDG Cloud Thessaloniki.",
           "socials": { "linkedin": "https://linkedin.com" }
         }

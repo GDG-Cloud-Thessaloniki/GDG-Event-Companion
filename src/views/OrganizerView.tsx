@@ -503,12 +503,44 @@ export function OrganizerView({
               />
             </label>
             <label className="flex flex-col gap-1 font-label text-label-sm">
-              <span>Location</span>
+              <span>Location (Venue Name)</span>
               <input
                 type="text"
                 value={draft.location}
                 onChange={(e) => applyDraft((d) => ({ ...d, location: e.target.value }))}
                 className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-sm"
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-label text-label-sm">
+              <span>Venue Address</span>
+              <input
+                type="text"
+                value={draft.venueAddress ?? draft.info.venueAddress ?? ''}
+                onChange={(e) =>
+                  applyDraft((d) => ({
+                    ...d,
+                    venueAddress: e.target.value,
+                    info: { ...d.info, venueAddress: e.target.value },
+                  }))
+                }
+                placeholder="Komotinis 2, Thessaloniki 546 55"
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-body text-body-sm"
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-label text-label-sm sm:col-span-2">
+              <span>Google Maps URL</span>
+              <input
+                type="url"
+                value={draft.googleMapsUrl ?? draft.info.mapsUrl ?? ''}
+                onChange={(e) =>
+                  applyDraft((d) => ({
+                    ...d,
+                    googleMapsUrl: e.target.value,
+                    info: { ...d.info, mapsUrl: e.target.value },
+                  }))
+                }
+                placeholder="https://maps.google.com/?q=..."
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-sm font-mono text-mono-sm"
               />
             </label>
             <label className="flex flex-col gap-1 font-label text-label-sm">
@@ -544,6 +576,105 @@ export function OrganizerView({
                 <option value="default">default</option>
               </select>
             </label>
+          </div>
+
+          {/* Chapter Profile Editor */}
+          <div className="p-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container flex flex-col gap-gutter-sm">
+            <h3 className="font-label text-label-lg">Host Chapter Profile (Info Screen)</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <label className="flex flex-col gap-1 font-label text-label-sm">
+                <span>Chapter Display Name</span>
+                <input
+                  type="text"
+                  value={draft.chapter?.name ?? draft.chapterName}
+                  onChange={(e) =>
+                    applyDraft((d) => ({
+                      ...d,
+                      chapter: {
+                        name: e.target.value,
+                        logoUrl: d.chapter?.logoUrl ?? d.logoUrl,
+                        description: d.chapter?.description ?? '',
+                        socials: d.chapter?.socials ?? {},
+                      },
+                    }))
+                  }
+                  className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-xs font-body text-body-sm"
+                />
+              </label>
+              <label className="flex flex-col gap-1 font-label text-label-sm">
+                <span>Chapter Logo URL</span>
+                <input
+                  type="text"
+                  value={draft.chapter?.logoUrl ?? ''}
+                  onChange={(e) =>
+                    applyDraft((d) => ({
+                      ...d,
+                      chapter: {
+                        name: d.chapter?.name ?? d.chapterName,
+                        logoUrl: e.target.value,
+                        description: d.chapter?.description ?? '',
+                        socials: d.chapter?.socials ?? {},
+                      },
+                    }))
+                  }
+                  placeholder="./assets/gdg-cloud-thessaloniki-logo.png"
+                  className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-xs font-mono text-mono-sm"
+                />
+              </label>
+            </div>
+            <label className="flex flex-col gap-1 font-label text-label-sm">
+              <span>Chapter Description</span>
+              <textarea
+                rows={2}
+                value={draft.chapter?.description ?? ''}
+                onChange={(e) =>
+                  applyDraft((d) => ({
+                    ...d,
+                    chapter: {
+                      name: d.chapter?.name ?? d.chapterName,
+                      logoUrl: d.chapter?.logoUrl ?? d.logoUrl,
+                      description: e.target.value,
+                      socials: d.chapter?.socials ?? {},
+                    },
+                  }))
+                }
+                className="rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-sm font-body text-body-sm"
+              />
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-xs">
+              {(
+                [
+                  { key: 'website', label: 'Website URL' },
+                  { key: 'linkedin', label: 'LinkedIn URL' },
+                  { key: 'instagram', label: 'Instagram URL' },
+                  { key: 'github', label: 'GitHub URL' },
+                ] as const
+              ).map((field) => (
+                <label key={field.key} className="flex flex-col gap-1 font-label text-label-sm">
+                  <span>{field.label}</span>
+                  <input
+                    type="url"
+                    value={draft.chapter?.socials?.[field.key] ?? ''}
+                    onChange={(e) =>
+                      applyDraft((d) => ({
+                        ...d,
+                        chapter: {
+                          name: d.chapter?.name ?? d.chapterName,
+                          logoUrl: d.chapter?.logoUrl ?? d.logoUrl,
+                          description: d.chapter?.description ?? '',
+                          socials: {
+                            ...(d.chapter?.socials ?? {}),
+                            [field.key]: e.target.value,
+                          },
+                        },
+                      }))
+                    }
+                    placeholder="https://..."
+                    className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-xs font-mono text-mono-sm"
+                  />
+                </label>
+              ))}
+            </div>
           </div>
 
           {/* Logo & Favicon Tester */}
@@ -1038,6 +1169,65 @@ export function OrganizerView({
                         }
                         className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-xs font-mono text-mono-sm"
                       />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center justify-between gap-gutter-xs flex-wrap">
+                        <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                          Recommended path: ./assets/speakers/{draft.eventId}/speaker-name.jpg
+                        </span>
+                        <label className="cursor-pointer px-gutter-sm py-0.5 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main font-label text-label-sm">
+                          Preview Local Photo
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const reader = new FileReader();
+                              reader.onload = () => {
+                                if (typeof reader.result === 'string') {
+                                  const dataUrl = reader.result;
+                                  applyDraft((d) => ({
+                                    ...d,
+                                    sessions: d.sessions.map((s) =>
+                                      s.id === activeSession.id
+                                        ? {
+                                            ...s,
+                                            speakers: s.speakers.map((item, i) =>
+                                              i === spIdx
+                                                ? { ...item, avatarUrl: dataUrl }
+                                                : item
+                                            ),
+                                          }
+                                        : s
+                                    ),
+                                  }));
+                                }
+                              };
+                              reader.readAsDataURL(file);
+                              e.target.value = '';
+                            }}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                      {sp.avatarUrl && (
+                        <div className="flex items-center gap-gutter-sm pt-1">
+                          <img
+                            src={sp.avatarUrl}
+                            alt={sp.name}
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                            className="w-10 h-10 rounded-full object-cover border-[1.5px] border-light-outline dark:border-dark-outline"
+                          />
+                          <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                            {sp.avatarUrl.startsWith('data:')
+                              ? 'Local preview embedded (replace with ./assets/speakers/... before committing)'
+                              : sp.avatarUrl}
+                          </span>
+                        </div>
+                      )}
                     </div>
                     <textarea
                       rows={2}

@@ -1,14 +1,27 @@
 import { useState } from 'react';
-import { DemoTimeConfig, EventData } from '../types/event';
+import { EventData } from '../types/event';
 
 interface InfoViewProps {
   event: EventData;
-  demoTime: DemoTimeConfig;
-  onChangeDemoTime: (config: DemoTimeConfig) => void;
 }
 
-export function InfoView({ event, demoTime, onChangeDemoTime }: InfoViewProps) {
+export function InfoView({ event }: InfoViewProps) {
   const [copiedWifi, setCopiedWifi] = useState(false);
+  const [chapterLogoError, setChapterLogoError] = useState(false);
+
+  const venueName = event.info.venueName || event.location;
+  const venueAddress = event.venueAddress || event.info.venueAddress;
+  const mapsUrl = event.googleMapsUrl || event.info.mapsUrl;
+
+  const chapterName = event.chapter?.name || event.chapterName;
+  const chapterLogo = event.chapter?.logoUrl || event.logoUrl;
+  const chapterDesc = event.chapter?.description;
+  const chapterSocials = [
+    { key: 'website', label: 'Website', icon: 'language', url: event.chapter?.socials?.website },
+    { key: 'linkedin', label: 'LinkedIn', icon: 'work', url: event.chapter?.socials?.linkedin },
+    { key: 'instagram', label: 'Instagram', icon: 'photo_camera', url: event.chapter?.socials?.instagram },
+    { key: 'github', label: 'GitHub', icon: 'code', url: event.chapter?.socials?.github },
+  ].filter((item) => Boolean(item.url && item.url.trim()));
 
   const handleCopyWifi = async () => {
     if (!event.info.wifi) return;
@@ -23,7 +36,7 @@ export function InfoView({ event, demoTime, onChangeDemoTime }: InfoViewProps) {
 
   return (
     <div className="max-w-3xl mx-auto flex flex-col gap-gutter-xl">
-      {/* Event Overview */}
+      {/* Event Overview & Venue */}
       <section className="rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-md shadow-[2px_2px_0px_#1E1E1E] dark:shadow-none">
         <div>
           <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -39,41 +52,45 @@ export function InfoView({ event, demoTime, onChangeDemoTime }: InfoViewProps) {
 
         {/* Venue & Wi-Fi */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
-          <div className="p-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container flex flex-col gap-gutter-xs">
-            <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              VENUE
-            </span>
-            <span className="font-title text-title-md">{event.info.venueName}</span>
-            <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              {event.info.venueAddress}
-            </span>
-            {event.info.mapsUrl && (
+          <div className="p-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container flex flex-col justify-between gap-gutter-sm">
+            <div className="flex flex-col gap-gutter-xs">
+              <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                VENUE
+              </span>
+              <span className="font-title text-title-md">{venueName}</span>
+              <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {venueAddress}
+              </span>
+            </div>
+            {mapsUrl && (
               <a
-                href={event.info.mapsUrl}
+                href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-gutter-xs inline-flex items-center gap-1 font-label text-label-sm text-google-blue hover:underline"
+                className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm hover:opacity-90 transition-opacity"
               >
                 <span className="material-symbols-outlined text-[16px]">location_on</span>
-                Open in Google Maps
+                <span>Open in Google Maps</span>
               </a>
             )}
           </div>
 
           {event.info.wifi && (
-            <div className="p-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container flex flex-col gap-gutter-xs">
-              <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                EVENT WI-FI
-              </span>
-              <span className="font-title text-title-md font-mono">{event.info.wifi.ssid}</span>
-              <div className="flex items-center justify-between gap-gutter-sm mt-gutter-xs">
-                <code className="font-mono text-mono-sm px-2 py-1 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface">
+            <div className="p-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container flex flex-col justify-between gap-gutter-sm">
+              <div className="flex flex-col gap-gutter-xs">
+                <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  EVENT WI-FI
+                </span>
+                <span className="font-title text-title-md font-mono">{event.info.wifi.ssid}</span>
+              </div>
+              <div className="flex items-center justify-between gap-gutter-sm">
+                <code className="font-mono text-mono-sm px-2.5 py-1 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface truncate">
                   {event.info.wifi.password}
                 </code>
                 <button
                   type="button"
                   onClick={handleCopyWifi}
-                  className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm"
+                  className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm shrink-0"
                 >
                   {copiedWifi ? 'Copied!' : 'Copy Pass'}
                 </button>
@@ -83,53 +100,49 @@ export function InfoView({ event, demoTime, onChangeDemoTime }: InfoViewProps) {
         </div>
       </section>
 
-      {/* Demo Live Time Simulator */}
-      <section className="rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-md">
-        <div className="flex items-center justify-between gap-gutter-md flex-wrap">
-          <div>
+      {/* Chapter Profile Card */}
+      <section
+        aria-label="Chapter profile"
+        className="rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-lg flex flex-col gap-gutter-md"
+      >
+        <div className="flex items-center gap-gutter-md flex-wrap">
+          {chapterLogo && !chapterLogoError && (
+            <div className="h-12 px-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-white flex items-center justify-center shrink-0">
+              <img
+                src={chapterLogo}
+                alt={`${chapterName} logo`}
+                onError={() => setChapterLogoError(true)}
+                className="max-h-9 w-auto object-contain"
+              />
+            </div>
+          )}
+          <div className="min-w-0">
             <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              // TESTING &amp; PREVIEW
+              // HOST CHAPTER
             </span>
-            <h2 className="font-title text-title-md mt-0.5">Demo Live Time</h2>
-            <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Simulate event day ({event.date}) to preview LIVE NOW badges before the conference starts.
-            </p>
+            <h2 className="font-headline text-headline-lg-mobile mt-0.5">{chapterName}</h2>
           </div>
-          <button
-            type="button"
-            onClick={() => onChangeDemoTime({ ...demoTime, enabled: !demoTime.enabled })}
-            aria-pressed={demoTime.enabled}
-            className={`px-gutter-lg py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline font-label text-label-sm transition-colors duration-state-change ${
-              demoTime.enabled
-                ? 'bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle'
-                : 'bg-light-surface-container dark:bg-dark-surface-container'
-            }`}
-          >
-            {demoTime.enabled ? 'Demo Mode: ON' : 'Demo Mode: OFF'}
-          </button>
         </div>
 
-        {demoTime.enabled && (
-          <div className="flex items-center gap-gutter-sm flex-wrap pt-gutter-sm border-t border-light-outline-subtle dark:border-dark-outline-subtle">
-            <label htmlFor="demo-time-input" className="font-label text-label-sm">
-              Simulated Time:
-            </label>
-            <input
-              id="demo-time-input"
-              type="time"
-              value={demoTime.time}
-              onChange={(e) => onChangeDemoTime({ ...demoTime, time: e.target.value })}
-              className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-xs font-mono text-mono-sm"
-            />
-            {['10:45', '11:30', '14:20', '18:10'].map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => onChangeDemoTime({ enabled: true, time: preset })}
-                className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm hover:bg-light-track-main dark:hover:bg-dark-track-main"
+        {chapterDesc && (
+          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
+            {chapterDesc}
+          </p>
+        )}
+
+        {chapterSocials.length > 0 && (
+          <div className="flex items-center gap-gutter-sm flex-wrap pt-gutter-xs">
+            {chapterSocials.map((social) => (
+              <a
+                key={social.key}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-track-main dark:hover:bg-dark-track-main font-label text-label-sm transition-colors duration-state-change"
               >
-                {preset}
-              </button>
+                <span className="material-symbols-outlined text-[16px]">{social.icon}</span>
+                <span>{social.label}</span>
+              </a>
             ))}
           </div>
         )}

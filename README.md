@@ -10,7 +10,7 @@ Designed for **multi-branch GitHub Pages hosting** and **zero-code event customi
 
 ## Features
 
-- **100% Data-Driven (`public/data/event.json`)**: Configure `chapterName`, `eventName`, `eventYear`, `location`, `logoUrl`, venue info, Wi-Fi credentials, rooms, sessions, speakers, and raffles without touching React code.
+- **100% Data-Driven (`public/data/event.json`)**: Configure `chapterName`, `eventName`, `eventYear`, `location`, `venueAddress`, `googleMapsUrl`, `logoUrl`, `chapter` profile & socials, venue Wi-Fi, rooms, sessions, speakers (`public/assets/speakers/<eventId>/`), and raffles without touching React code.
 - **Any-Resolution Logo & Automatic Favicon**: Drop any PNG, JPG, SVG, or WebP logo into `public/assets/` and set `logoUrl`. The header scales it responsively (`36px` mobile / `44px` desktop) while `useDynamicFavicon` draws a `64×64` PNG favicon and updates `document.title` (`${eventName} ${eventYear} | ${chapterName}`).
 - **Dedicated Session & Speaker Detail Screen (`#/session/:id`)**: Hash-routed detail pages with deep-link sharing, browser Back button support, multi-paragraph abstracts, topic tags, speaker photos (with Google-color initials fallback), bios, and social links.
 - **Dynamic Multi-Room Schedule (1 to 3 Rooms)**:
@@ -34,11 +34,11 @@ https://<your-org>.github.io/<repo-name>/#/organizer
 ### Step-by-Step Workflow
 1. **Import**: The studio loads the active `public/data/event.json` automatically, or click **Import `event.json`** to upload an existing file from your computer (with schema validation).
 2. **Visual Edit**:
-   - **Event & Branding**: Update `eventId`, `chapterName`, `eventName`, `eventYear`, `location`, `date`, and test any `logoUrl` or local image upload with live Header + `64×64` Favicon previews.
+   - **Event & Branding**: Update `eventId`, `chapterName`, `eventName`, `eventYear`, `location`, `venueAddress`, `googleMapsUrl`, `date`, `timezone`, `chapter` profile/socials, and test any `logoUrl` or local image upload with live Header + `64×64` Favicon previews.
    - **Rooms (1–3)**: Add, edit, or remove tracks.
-   - **Sessions & Speakers**: Add, reorder, edit, or delete sessions and speaker profiles (`name`, `role`, `company`, `avatarUrl`, `bio`).
+   - **Sessions & Speakers**: Add, reorder, edit, or delete sessions and speaker profiles (`name`, `role`, `company`, `avatarUrl` using `./assets/speakers/<eventId>/speaker.jpg`, `bio`).
    - **Raffles & QR Sheet**: Manage raffles and click **Print QR Sheet** to print high-contrast booth QR cards.
-3. **Preview**: Click **Preview Live in App** to temporarily store your draft in `sessionStorage` and inspect the full attendee experience before exporting.
+3. **Simulate & Preview**: Use **Simulate Event Time** inside `#/organizer` and click **Preview Live in App** to test `LIVE NOW` highlights in `sessionStorage` without exposing debug tools to attendees.
 4. **Download**: Click **Download `event.json`** to save the formatted JSON file locally.
 5. **Commit to Branch**: Replace `public/data/event.json` in your event branch and push to GitHub.
 
