@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import {
   AppTab,
   DemoTimeConfig,
@@ -15,13 +15,41 @@ import { isSessionLive } from './utils/time';
 import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
 import { ScheduleView } from './views/ScheduleView';
-import { MyAgendaView } from './views/MyAgendaView';
-import { EngageView } from './views/EngageView';
-import { InfoView } from './views/InfoView';
-import { SessionDetailView } from './views/SessionDetailView';
-import { OrganizerView } from './views/OrganizerView';
-import { SpeakersView } from './views/SpeakersView';
-import { StageSpinnerView } from './views/StageSpinnerView';
+
+const MyAgendaView = lazy(() =>
+  import('./views/MyAgendaView').then((m) => ({ default: m.MyAgendaView }))
+);
+const EngageView = lazy(() =>
+  import('./views/EngageView').then((m) => ({ default: m.EngageView }))
+);
+const InfoView = lazy(() =>
+  import('./views/InfoView').then((m) => ({ default: m.InfoView }))
+);
+const SessionDetailView = lazy(() =>
+  import('./views/SessionDetailView').then((m) => ({ default: m.SessionDetailView }))
+);
+const OrganizerView = lazy(() =>
+  import('./views/OrganizerView').then((m) => ({ default: m.OrganizerView }))
+);
+const SpeakersView = lazy(() =>
+  import('./views/SpeakersView').then((m) => ({ default: m.SpeakersView }))
+);
+const StageSpinnerView = lazy(() =>
+  import('./views/StageSpinnerView').then((m) => ({ default: m.StageSpinnerView }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="py-16 flex flex-col items-center justify-center gap-gutter-sm">
+      <div className="w-12 h-12 rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main flex items-center justify-center">
+        <span className="font-mono text-mono-md">{'{ }'}</span>
+      </div>
+      <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        Loading view...
+      </span>
+    </div>
+  );
+}
 
 const PREVIEW_DRAFT_KEY = 'gdg_companion_preview_draft';
 
@@ -345,15 +373,17 @@ export function App() {
 
   if (route.spinnerActivityId) {
     return (
-      <StageSpinnerView
-        event={event}
-        activityId={route.spinnerActivityId}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onSelectActivity={(nextId) => {
-          window.location.hash = `#/spinner/${encodeURIComponent(nextId)}`;
-        }}
-      />
+      <Suspense fallback={<RouteFallback />}>
+        <StageSpinnerView
+          event={event}
+          activityId={route.spinnerActivityId}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onSelectActivity={(nextId) => {
+            window.location.hash = `#/spinner/${encodeURIComponent(nextId)}`;
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -399,7 +429,8 @@ export function App() {
       )}
 
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-gutter-lg md:px-gutter-xl pt-gutter-lg md:pt-gutter-xl pb-24 md:pb-12">
-        {route.isOrganizer ? (
+        <Suspense fallback={<RouteFallback />}>
+          {route.isOrganizer ? (
           <OrganizerView
             event={event}
             hasPreviewDraft={Boolean(previewDraft)}
@@ -477,6 +508,7 @@ export function App() {
             {route.tab === 'info' && <InfoView event={event} />}
           </>
         )}
+        </Suspense>
       </main>
 
       {!route.isOrganizer && (

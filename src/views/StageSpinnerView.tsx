@@ -1,14 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { EventData, getEventActivities } from '../types/event';
 import { ThemeMode } from '../hooks/useTheme';
-import {
-  EMPTY_POOL,
-  exportWinnersCsv,
-  loadPoolState,
-  Participant,
-  PoolState,
-  savePoolState,
-} from '../utils/spinnerPool';
+import { exportWinnersCsv } from '../utils/spinnerPool';
+import { useStageSpinner } from '../hooks/useStageSpinner';
 
 interface StageSpinnerViewProps {
   event: EventData;
@@ -17,8 +11,6 @@ interface StageSpinnerViewProps {
   onToggleTheme: () => void;
   onSelectActivity: (activityId: string) => void;
 }
-
-const CONFETTI_COLORS = ['#4285F4', '#34A853', '#F9AB00', '#EA4335'];
 
 export function StageSpinnerView({
   event,
@@ -34,95 +26,18 @@ export function StageSpinnerView({
   );
 
   const resolvedId = activeActivity?.id ?? activityId;
-
-  const [poolState, setPoolState] = useState<PoolState>(() =>
-    loadPoolState(event.eventId, resolvedId)
-  );
   const [showEmails, setShowEmails] = useState<boolean>(false);
-  const [isSpinning, setIsSpinning] = useState<boolean>(false);
-  const [displayCandidate, setDisplayCandidate] = useState<Participant | null>(null);
-  const [lastWinner, setLastWinner] = useState<Participant | null>(null);
-  const [confettiPieces, setConfettiPieces] = useState<
-    { id: number; left: number; color: string; delay: number; size: number }[]
-  >([]);
 
-  const spinTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const loaded = loadPoolState(event.eventId, resolvedId);
-    setPoolState(loaded);
-    setLastWinner(loaded.winners[0] ?? null);
-    setDisplayCandidate(loaded.winners[0] ?? null);
-    setConfettiPieces([]);
-  }, [event.eventId, resolvedId]);
-
-  useEffect(() => {
-    return () => {
-      if (spinTimerRef.current !== null) {
-        window.clearTimeout(spinTimerRef.current);
-      }
-    };
-  }, []);
-
-  const persistPool = useCallback(
-    (next: PoolState) => {
-      setPoolState(next);
-      savePoolState(event.eventId, resolvedId, next);
-    },
-    [event.eventId, resolvedId]
-  );
-
-  const triggerConfetti = useCallback(() => {
-    const pieces = Array.from({ length: 48 }, (_, idx) => ({
-      id: Date.now() + idx,
-      left: Math.random() * 100,
-      color: CONFETTI_COLORS[idx % CONFETTI_COLORS.length],
-      delay: Math.random() * 0.4,
-      size: 10 + Math.floor(Math.random() * 8),
-    }));
-    setConfettiPieces(pieces);
-    window.setTimeout(() => setConfettiPieces([]), 2800);
-  }, []);
-
-  const runSpinOnPool = useCallback(
-    (currentState: PoolState) => {
-      if (currentState.pool.length === 0 || isSpinning) return;
-
-      setIsSpinning(true);
-      setConfettiPieces([]);
-
-      const winnerIdx = Math.floor(Math.random() * currentState.pool.length);
-      const chosen = currentState.pool[winnerIdx];
-      const totalSteps = 28;
-      let step = 0;
-
-      const tick = () => {
-        step += 1;
-        if (step < totalSteps) {
-          const randIdx = Math.floor(Math.random() * currentState.pool.length);
-          setDisplayCandidate(currentState.pool[randIdx]);
-          const progress = step / totalSteps;
-          const delayMs = 40 + Math.round(progress * progress * 240);
-          spinTimerRef.current = window.setTimeout(tick, delayMs);
-        } else {
-          setDisplayCandidate(chosen);
-          setLastWinner(chosen);
-          setIsSpinning(false);
-          triggerConfetti();
-
-          const nextPool = currentState.pool.filter((_, idx) => idx !== winnerIdx);
-          persistPool({
-            ...currentState,
-            pool: nextPool,
-            winners: [chosen, ...currentState.winners],
-          });
-        }
-      };
-
-      tick();
-    },
-    [isSpinning, persistPool, triggerConfetti]
-  );
+  const {
+    poolState,
+    isSpinning,
+    displayCandidate,
+    lastWinner,
+    confettiPieces,
+    spin,
+    markAbsentAndRespin,
+    resetPool,
+  } = useStageSpinner(event.eventId, resolvedId);
 
   // Spacebar shortcut to SPIN
   useEffect(() => {
@@ -133,46 +48,11 @@ export function StageSpinnerView({
         return;
       }
       e.preventDefault();
-      runSpinOnPool(poolState);
+      spin();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [poolState, runSpinOnPool]);
-
-  const handleAbsentAndRespin = () => {
-    if (!lastWinner || isSpinning) return;
-    const updatedWinners = poolState.winners.filter(
-      (w) => !(w.name === lastWinner.name && w.email === lastWinner.email)
-    );
-    const updatedState: PoolState = {
-      ...poolState,
-      winners: updatedWinners,
-      absent: [lastWinner, ...poolState.absent],
-    };
-    persistPool(updatedState);
-    setLastWinner(null);
-    if (updatedState.pool.length > 0) {
-      runSpinOnPool(updatedState);
-    } else {
-      setDisplayCandidate(null);
-    }
-  };
-
-  const handleResetPool = () => {
-    if (isSpinning) return;
-    const next: PoolState =
-      poolState.initialPool.length > 0
-        ? {
-            ...poolState,
-            pool: [...poolState.initialPool],
-            winners: [],
-            absent: [],
-          }
-        : EMPTY_POOL;
-    persistPool(next);
-    setLastWinner(null);
-    setDisplayCandidate(null);
-  };
+  }, [spin]);
 
   const brandLogo = event.chapter?.logoUrl || event.logoUrl;
 
@@ -314,7 +194,7 @@ export function StageSpinnerView({
             <button
               type="button"
               disabled={isSpinning || poolState.pool.length === 0}
-              onClick={() => runSpinOnPool(poolState)}
+              onClick={spin}
               className="px-12 py-gutter-md rounded-full border-[2px] border-light-outline dark:border-dark-outline bg-google-blue text-white font-display text-headline-lg shadow-[3px_3px_0px_#1E1E1E] dark:shadow-none disabled:opacity-40 hover:opacity-95 transition-opacity"
             >
               {isSpinning ? 'SPINNING...' : 'SPIN'}
@@ -323,7 +203,7 @@ export function StageSpinnerView({
             {lastWinner && !isSpinning && (
               <button
                 type="button"
-                onClick={handleAbsentAndRespin}
+                onClick={markAbsentAndRespin}
                 className="px-gutter-xl py-gutter-md rounded-full border-[1.5px] border-google-red bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle font-label text-label-lg"
               >
                 Absent / Re-spin
@@ -390,7 +270,7 @@ export function StageSpinnerView({
             <button
               type="button"
               disabled={poolState.initialPool.length === 0 || isSpinning}
-              onClick={handleResetPool}
+              onClick={resetPool}
               className="w-full py-gutter-sm px-gutter-lg rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container disabled:opacity-40 font-label text-label-sm"
             >
               Reset Pool

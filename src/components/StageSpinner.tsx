@@ -1,56 +1,23 @@
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useState } from 'react';
 import { Activity } from '../types/event';
 import { detectNameAndEmailColumns, maskEmail, parseCsv, ParsedCsv } from '../utils/csv';
-import { getNamespacedKey, readStorage, writeStorage } from '../utils/storage';
-
-interface Participant {
-  name: string;
-  email: string;
-}
-
-interface PoolState {
-  initialPool: Participant[];
-  pool: Participant[];
-  winners: Participant[];
-  absent: Participant[];
-}
+import { buildPoolFromCsv, exportWinnersCsv } from '../utils/spinnerPool';
+import { useStageSpinner } from '../hooks/useStageSpinner';
 
 interface StageSpinnerProps {
   eventId: string;
   activities: Activity[];
 }
 
-const EMPTY_POOL: PoolState = {
-  initialPool: [],
-  pool: [],
-  winners: [],
-  absent: [],
-};
-
-const CONFETTI_COLORS = ['#4285F4', '#34A853', '#F9AB00', '#EA4335'];
-
 export function StageSpinner({ eventId, activities }: StageSpinnerProps) {
   const [selectedActivityId, setSelectedActivityId] = useState<string>(
     activities[0]?.id ?? ''
   );
-  const [poolState, setPoolState] = useState<PoolState>(EMPTY_POOL);
   const [maskEmails, setMaskEmails] = useState<boolean>(true);
-
-  // CSV column mapping state
   const [pendingCsv, setPendingCsv] = useState<ParsedCsv | null>(null);
   const [nameCol, setNameCol] = useState<number>(0);
   const [emailCol, setEmailCol] = useState<number>(1);
   const [csvNotice, setCsvNotice] = useState<string | null>(null);
-
-  // Spin animation state
-  const [isSpinning, setIsSpinning] = useState(false);
-  const [displayCandidate, setDisplayCandidate] = useState<Participant | null>(null);
-  const [lastWinner, setLastWinner] = useState<Participant | null>(null);
-  const [confettiPieces, setConfettiPieces] = useState<
-    { id: number; left: number; color: string; delay: number; size: number }[]
-  >([]);
-
-  const spinTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!selectedActivityId && activities[0]) {
@@ -59,61 +26,25 @@ export function StageSpinner({ eventId, activities }: StageSpinnerProps) {
   }, [activities, selectedActivityId]);
 
   useEffect(() => {
-    if (!selectedActivityId) return;
-    const key = getNamespacedKey(eventId, `spinner_${selectedActivityId}`);
-    const loaded = readStorage<PoolState>(key, EMPTY_POOL);
-    setPoolState(loaded);
-    setLastWinner(loaded.winners[0] ?? null);
-    setDisplayCandidate(loaded.winners[0] ?? null);
     setPendingCsv(null);
     setCsvNotice(null);
-  }, [eventId, selectedActivityId]);
+  }, [selectedActivityId]);
 
-  useEffect(() => {
-    return () => {
-      if (spinTimerRef.current !== null) {
-        window.clearTimeout(spinTimerRef.current);
-      }
-    };
-  }, []);
-
-  const persistPool = (next: PoolState) => {
-    setPoolState(next);
-    if (selectedActivityId) {
-      writeStorage(getNamespacedKey(eventId, `spinner_${selectedActivityId}`), next);
-    }
-  };
+  const {
+    poolState,
+    isSpinning,
+    displayCandidate,
+    lastWinner,
+    confettiPieces,
+    spin,
+    markAbsentAndRespin,
+    resetPool,
+    setNewPool,
+  } = useStageSpinner(eventId, selectedActivityId);
 
   const applyCsvRows = (parsed: ParsedCsv, nIdx: number, eIdx: number) => {
-    const seenEmails = new Set<string>();
-    const participants: Participant[] = [];
-
-    for (const row of parsed.rows) {
-      const rawName = (row[nIdx] ?? '').trim();
-      const rawEmail = (row[eIdx] ?? '').trim();
-      if (!rawName && !rawEmail) continue;
-
-      const emailKey = rawEmail.toLowerCase();
-      if (emailKey) {
-        if (seenEmails.has(emailKey)) continue;
-        seenEmails.add(emailKey);
-      }
-
-      participants.push({
-        name: rawName || rawEmail,
-        email: rawEmail,
-      });
-    }
-
-    const next: PoolState = {
-      initialPool: participants,
-      pool: participants,
-      winners: [],
-      absent: [],
-    };
-    persistPool(next);
-    setLastWinner(null);
-    setDisplayCandidate(null);
+    const participants = buildPoolFromCsv(parsed, nIdx, eIdx);
+    setNewPool(participants);
     setCsvNotice(
       `Imported ${participants.length} unique participants (${parsed.rows.length} CSV rows).`
     );
@@ -138,108 +69,6 @@ export function StageSpinner({ eventId, activities }: StageSpinnerProps) {
     };
     reader.readAsText(file);
     e.target.value = '';
-  };
-
-  const triggerConfetti = () => {
-    const pieces = Array.from({ length: 36 }, (_, idx) => ({
-      id: Date.now() + idx,
-      left: Math.random() * 100,
-      color: CONFETTI_COLORS[idx % CONFETTI_COLORS.length],
-      delay: Math.random() * 0.35,
-      size: 8 + Math.floor(Math.random() * 8),
-    }));
-    setConfettiPieces(pieces);
-    window.setTimeout(() => setConfettiPieces([]), 2600);
-  };
-
-  const runSpinOnPool = (currentState: PoolState) => {
-    if (currentState.pool.length === 0 || isSpinning) return;
-
-    setIsSpinning(true);
-    setConfettiPieces([]);
-
-    const winnerIdx = Math.floor(Math.random() * currentState.pool.length);
-    const chosen = currentState.pool[winnerIdx];
-    const totalSteps = 26;
-    let step = 0;
-
-    const tick = () => {
-      step += 1;
-      if (step < totalSteps) {
-        const randIdx = Math.floor(Math.random() * currentState.pool.length);
-        setDisplayCandidate(currentState.pool[randIdx]);
-        const progress = step / totalSteps;
-        const delayMs = 45 + Math.round(progress * progress * 220);
-        spinTimerRef.current = window.setTimeout(tick, delayMs);
-      } else {
-        setDisplayCandidate(chosen);
-        setLastWinner(chosen);
-        setIsSpinning(false);
-        triggerConfetti();
-
-        const nextPool = currentState.pool.filter((_, idx) => idx !== winnerIdx);
-        persistPool({
-          ...currentState,
-          pool: nextPool,
-          winners: [chosen, ...currentState.winners],
-        });
-      }
-    };
-
-    tick();
-  };
-
-  const handleAbsentAndRespin = () => {
-    if (!lastWinner || isSpinning) return;
-    const updatedWinners = poolState.winners.filter(
-      (w) => !(w.name === lastWinner.name && w.email === lastWinner.email)
-    );
-    const updatedState: PoolState = {
-      ...poolState,
-      winners: updatedWinners,
-      absent: [lastWinner, ...poolState.absent],
-    };
-    persistPool(updatedState);
-    setLastWinner(null);
-    if (updatedState.pool.length > 0) {
-      runSpinOnPool(updatedState);
-    } else {
-      setDisplayCandidate(null);
-    }
-  };
-
-  const handleResetPool = () => {
-    if (isSpinning) return;
-    persistPool({
-      ...poolState,
-      pool: [...poolState.initialPool],
-      winners: [],
-      absent: [],
-    });
-    setLastWinner(null);
-    setDisplayCandidate(null);
-  };
-
-  const handleExportWinnersCsv = () => {
-    const activity = activities.find((a) => a.id === selectedActivityId);
-    const header = 'Name,Email,Activity\n';
-    const body = poolState.winners
-      .map(
-        (w) =>
-          `"${w.name.replace(/"/g, '""')}","${w.email.replace(/"/g, '""')}","${(
-            activity?.title ?? ''
-          ).replace(/"/g, '""')}"`
-      )
-      .join('\n');
-    const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${selectedActivityId || 'raffle'}-winners.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
   };
 
   const selectedActivity = activities.find((a) => a.id === selectedActivityId);
@@ -360,7 +189,6 @@ export function StageSpinner({ eventId, activities }: StageSpinnerProps) {
 
       {/* Projector Stage Display */}
       <div className="relative overflow-hidden rounded-xl border-[2px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-xl shadow-[4px_4px_0px_#1E1E1E] dark:shadow-none flex flex-col items-center text-center gap-gutter-lg">
-        {/* Confetti Layer */}
         {confettiPieces.length > 0 && (
           <div className="pointer-events-none absolute inset-0 overflow-hidden z-10">
             {confettiPieces.map((piece) => (
@@ -379,13 +207,10 @@ export function StageSpinner({ eventId, activities }: StageSpinnerProps) {
           </div>
         )}
 
-        <div className="flex flex-col items-center gap-1">
-          <span className="font-mono text-mono-sm px-gutter-md py-0.5 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break">
-            {selectedActivity?.title ?? 'Select an activity'} • {selectedActivity?.prize ?? ''}
-          </span>
-        </div>
+        <span className="font-mono text-mono-sm px-gutter-md py-0.5 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break">
+          {selectedActivity?.title ?? 'Select an activity'} • {selectedActivity?.prize ?? ''}
+        </span>
 
-        {/* Slot Machine Name Box */}
         <div className="w-full max-w-xl min-h-[140px] rounded-xl border-[2px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container p-gutter-xl flex flex-col items-center justify-center gap-gutter-xs">
           {displayCandidate ? (
             <>
@@ -407,12 +232,11 @@ export function StageSpinner({ eventId, activities }: StageSpinnerProps) {
           )}
         </div>
 
-        {/* Action Buttons */}
         <div className="flex items-center justify-center gap-gutter-md flex-wrap">
           <button
             type="button"
             disabled={isSpinning || poolState.pool.length === 0}
-            onClick={() => runSpinOnPool(poolState)}
+            onClick={spin}
             className="px-10 py-gutter-md rounded-full border-[2px] border-light-outline dark:border-dark-outline bg-google-blue text-white font-display text-headline-lg-mobile shadow-[3px_3px_0px_#1E1E1E] dark:shadow-none disabled:opacity-40 hover:opacity-95 transition-opacity"
           >
             {isSpinning ? 'SPINNING...' : 'SPIN'}
@@ -421,7 +245,7 @@ export function StageSpinner({ eventId, activities }: StageSpinnerProps) {
           {lastWinner && !isSpinning && (
             <button
               type="button"
-              onClick={handleAbsentAndRespin}
+              onClick={markAbsentAndRespin}
               className="px-gutter-lg py-gutter-md rounded-full border-[1.5px] border-google-red bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle font-label text-label-lg"
             >
               Absent / Re-spin
@@ -440,7 +264,7 @@ export function StageSpinner({ eventId, activities }: StageSpinnerProps) {
             <button
               type="button"
               disabled={poolState.winners.length === 0}
-              onClick={handleExportWinnersCsv}
+              onClick={() => exportWinnersCsv(selectedActivity, poolState.winners)}
               className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary disabled:opacity-40 font-label text-label-sm"
             >
               Export Winners (.csv)
@@ -448,7 +272,7 @@ export function StageSpinner({ eventId, activities }: StageSpinnerProps) {
             <button
               type="button"
               disabled={poolState.initialPool.length === 0 || isSpinning}
-              onClick={handleResetPool}
+              onClick={resetPool}
               className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container disabled:opacity-40 font-label text-label-sm"
             >
               Reset Pool
