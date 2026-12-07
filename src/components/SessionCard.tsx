@@ -1,4 +1,4 @@
-import { Room, Session } from '../types/event';
+import { getSessionTypes, Room, Session, SessionType } from '../types/event';
 import { SessionTimeStatus } from '../utils/time';
 import { SpeakerAvatar } from './SpeakerAvatar';
 
@@ -29,7 +29,7 @@ function getRoomBadgeStyle(colorToken?: string): string {
   }
 }
 
-function getTypeLabel(type: Session['type']): string {
+function getTypeLabel(type?: SessionType): string {
   switch (type) {
     case 'keynote':
       return 'Keynote';
@@ -39,8 +39,10 @@ function getTypeLabel(type: Session['type']): string {
       return 'Raffle';
     case 'break':
       return 'Break';
-    default:
+    case 'talk':
       return 'Talk';
+    default:
+      return 'Session';
   }
 }
 
@@ -68,8 +70,10 @@ export function SessionCard({
   const effectiveStatus: SessionTimeStatus = timeStatus ?? (isLive ? 'live' : 'upcoming');
   const isNowLive = effectiveStatus === 'live';
   const isPast = effectiveStatus === 'past';
+  const types = getSessionTypes(session);
+  const isBreak = types.includes('break');
 
-  if (session.type === 'break') {
+  if (isBreak) {
     return (
       <article
         onClick={() => onSelect(session)}
@@ -105,6 +109,11 @@ export function SessionCard({
                 <span className="font-mono text-mono-sm tabular-nums">
                   {session.startTime} - {session.endTime}
                 </span>
+                {types.includes('raffle') && (
+                  <span className="font-label text-label-sm px-gutter-sm py-0.5 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle">
+                    Raffle Draw
+                  </span>
+                )}
               </div>
               <h2 className="font-title text-title-md text-balance">{session.title}</h2>
               {session.tags.length > 0 && (
@@ -182,19 +191,19 @@ export function SessionCard({
               </span>
             )}
 
-            {session.type === 'keynote' && (
+            {types.includes('keynote') && (
               <span className="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break">
                 Keynote
               </span>
             )}
 
-            {session.type === 'raffle' && (
+            {types.includes('raffle') && (
               <span className="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle">
                 Raffle Draw
               </span>
             )}
 
-            {session.type === 'workshop' && (
+            {types.includes('workshop') && (
               <span className="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-workshop dark:bg-dark-track-workshop text-light-on-track-workshop dark:text-dark-on-track-workshop">
                 {session.durationMinutes}m Lab
               </span>
@@ -262,13 +271,13 @@ export function SessionCard({
                   ? `${session.speakers[0].role}${
                       session.speakers[0].company ? ` • ${session.speakers[0].company}` : ''
                     }`
-                  : `${session.speakers.length} Speakers • ${getTypeLabel(session.type)}`}
+                  : `${session.speakers.length} Speakers • ${getTypeLabel(types[0])}`}
               </span>
             </div>
           </div>
         ) : (
           <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            {getTypeLabel(session.type)}
+            {getTypeLabel(types[0])}
           </span>
         )}
 

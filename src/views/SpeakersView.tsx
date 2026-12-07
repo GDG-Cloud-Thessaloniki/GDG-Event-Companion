@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { EventData, Room, Session, Speaker } from '../types/event';
+import { EventData, getSessionTypes, Room, Session, Speaker } from '../types/event';
 import { parseTimeToMinutes } from '../utils/time';
 import { SpeakerAvatar } from '../components/SpeakerAvatar';
 
@@ -36,7 +36,7 @@ export function SpeakersView({
     );
 
     for (const session of sortedSessions) {
-      if (session.type === 'break') continue;
+      if (getSessionTypes(session).includes('break')) continue;
 
       for (const sp of session.speakers) {
         const trimmedName = sp.name.trim();

@@ -11,7 +11,7 @@ An open-source, mobile-first Progressive Web App (PWA) built for **Google Develo
 
 ### 1. Browse the Conference Schedule (`Schedule` tab)
 - **Single-Track or Multi-Track Views**: Automatically adapts to the event's rooms. On mobile, filter by room using the top pills; on desktop, view parallel tracks side-by-side.
-- **Filter by Type**: Dynamic filter pills automatically adapt to the event's sessions (**All Types**, plus **Live Now** when active, and **Talks**, **Workshops**, **Keynotes**, **Breaks**, or **Raffles** when present).
+- **Filter by Type**: Dynamic filter pills automatically adapt to the event's sessions (**All Types**, plus **Live Now** when active, and **Talks**, **Workshops**, **Keynotes**, **Breaks**, or **Raffles** when present — sessions can belong to multiple categories or none).
 - **Spot the Live Session**: Currently active talks are highlighted with a bold blue border, an animated **● LIVE NOW** badge, and a remaining-minutes progress bar. Tap **Jump to Live** to scroll straight to what's happening on stage.
 - **Session Details**: Tap any session card to open its dedicated detail page (`#/session/:id`) with the full abstract, topic tags, speaker bios, social links, and a **Share Session** button.
 

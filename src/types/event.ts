@@ -36,10 +36,21 @@ export interface Session {
   endTime: string;
   durationMinutes: number;
   title: string;
-  type: SessionType;
+  type?: SessionType;
+  types?: SessionType[];
   speakers: Speaker[];
   abstract: string;
   tags: string[];
+}
+
+export function getSessionTypes(session: Session): SessionType[] {
+  if (Array.isArray(session.types)) {
+    return session.types;
+  }
+  if (session.type) {
+    return [session.type];
+  }
+  return [];
 }
 
 export interface Activity {

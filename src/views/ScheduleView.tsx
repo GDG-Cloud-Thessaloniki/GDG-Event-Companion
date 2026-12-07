@@ -3,6 +3,7 @@ import {
   AppTab,
   DemoTimeConfig,
   EventData,
+  getSessionTypes,
   ParticipationEntry,
   Room,
   Session,
@@ -58,7 +59,7 @@ function matchesTypeFilter(
 ): boolean {
   if (filter === 'all') return true;
   if (filter === 'live') return isLive;
-  return session.type === filter;
+  return getSessionTypes(session).includes(filter);
 }
 
 export function ScheduleView({
@@ -136,7 +137,12 @@ export function ScheduleView({
   };
 
   const availableTypePills = useMemo(() => {
-    const presentTypes = new Set(event.sessions.map((s) => s.type));
+    const presentTypes = new Set<string>();
+    for (const s of event.sessions) {
+      for (const t of getSessionTypes(s)) {
+        presentTypes.add(t);
+      }
+    }
     const pills: { id: TypeFilter; label: string; dot?: boolean }[] = [
       { id: 'all', label: 'All Types' },
     ];

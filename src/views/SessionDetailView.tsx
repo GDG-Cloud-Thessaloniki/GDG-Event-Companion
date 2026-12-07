@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Room, Session } from '../types/event';
+import { getSessionTypes, Room, Session, SessionType } from '../types/event';
 import { SpeakerAvatar } from '../components/SpeakerAvatar';
 
 interface SessionDetailViewProps {
@@ -11,7 +11,7 @@ interface SessionDetailViewProps {
   onToggleSave: (sessionId: string) => void;
 }
 
-function getTypeLabel(type: Session['type']): string {
+function getTypeLabel(type: SessionType): string {
   switch (type) {
     case 'keynote':
       return 'Keynote';
@@ -79,6 +79,9 @@ export function SessionDetailView({
     }
   };
 
+  const types = getSessionTypes(session);
+  const isBreakOnly = types.includes('break') && types.length === 1;
+
   const paragraphs = session.abstract
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -107,7 +110,7 @@ export function SessionDetailView({
             <span>{copiedLink ? 'Link Copied!' : 'Share Session'}</span>
           </button>
 
-          {session.type !== 'break' && (
+          {!isBreakOnly && (
             <button
               type="button"
               onClick={() => onToggleSave(session.id)}
@@ -148,9 +151,14 @@ export function SessionDetailView({
             </span>
           )}
 
-          <span className="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break">
-            {getTypeLabel(session.type)}
-          </span>
+          {types.map((t) => (
+            <span
+              key={t}
+              className="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break"
+            >
+              {getTypeLabel(t)}
+            </span>
+          ))}
 
           {isLive && (
             <span className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-raffle dark:bg-dark-track-raffle text-light-on-track-raffle dark:text-dark-on-track-raffle font-label text-label-sm">

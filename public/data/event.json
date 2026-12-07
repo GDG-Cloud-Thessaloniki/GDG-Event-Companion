@@ -91,7 +91,7 @@
       "endTime": "10:30",
       "durationMinutes": 30,
       "title": "Doors Opening, Badge Pickup & Espresso",
-      "type": "break",
+      "types": [],
       "speakers": [],
       "abstract": "Arrive at OK!Thess, grab your DevFest 2026 badge and swag kit, connect to the venue Wi-Fi, and enjoy morning espresso with the GDG Cloud Thessaloniki community.",
       "tags": ["Check-in", "Coffee", "Atrium"]
@@ -103,7 +103,7 @@
       "endTime": "11:15",
       "durationMinutes": 45,
       "title": "Opening Keynote: Building the Open AI & Cloud Future",
-      "type": "keynote",
+      "types": ["keynote"],
       "speakers": [
         {
           "name": "Dimitris Alexiou",
@@ -127,7 +127,7 @@
       "endTime": "12:05",
       "durationMinutes": 45,
       "title": "Agentic Workflows with Gemini & Google ADK",
-      "type": "talk",
+      "types": ["talk"],
       "speakers": [
         {
           "name": "Eleni Papadopoulou",
@@ -152,7 +152,7 @@
       "endTime": "12:50",
       "durationMinutes": 90,
       "title": "Hands-On: Fine-Tuning Gemma 3 Locally with LoRA",
-      "type": "workshop",
+      "types": ["workshop"],
       "speakers": [
         {
           "name": "Maria Konstantinou",
@@ -176,7 +176,7 @@
       "endTime": "12:50",
       "durationMinutes": 90,
       "title": "Flutter & Impeller: 120fps Cross-Platform UI",
-      "type": "workshop",
+      "types": ["workshop"],
       "speakers": [
         {
           "name": "Sofia Karagianni",
@@ -200,7 +200,7 @@
       "endTime": "13:00",
       "durationMinutes": 45,
       "title": "Zero-Downtime Kubernetes & GKE Autopilot Patterns",
-      "type": "talk",
+      "types": ["talk"],
       "speakers": [
         {
           "name": "Nikos Georgiou",
@@ -224,7 +224,7 @@
       "endTime": "14:00",
       "durationMinutes": 60,
       "title": "Lunch Break & Sponsor Booth Crawl",
-      "type": "break",
+      "types": ["break", "raffle"],
       "speakers": [],
       "abstract": "Refuel with lunch in the OK!Thess atrium, visit sponsor booths, and scan booth QR codes in the QR Raffle tab to collect extra raffle tickets.",
       "tags": ["Lunch", "Booths", "Raffle"]
@@ -236,7 +236,7 @@
       "endTime": "14:45",
       "durationMinutes": 45,
       "title": "WebGPU & On-Device AI Inference in Chrome",
-      "type": "talk",
+      "types": ["talk"],
       "speakers": [
         {
           "name": "Kostas Dimitriou",
@@ -260,7 +260,7 @@
       "endTime": "15:30",
       "durationMinutes": 90,
       "title": "Serverless AI APIs with Cloud Run & GPUs",
-      "type": "workshop",
+      "types": ["workshop"],
       "speakers": [
         {
           "name": "Ioannis Petridis",
@@ -283,7 +283,7 @@
       "endTime": "15:30",
       "durationMinutes": 90,
       "title": "Modern Reactive Apps with Angular Signals & Zoneless",
-      "type": "workshop",
+      "types": ["workshop"],
       "speakers": [
         {
           "name": "Christina Vasileiou",
@@ -307,7 +307,7 @@
       "endTime": "15:40",
       "durationMinutes": 45,
       "title": "Platform Engineering: Policy-as-Code on Google Cloud",
-      "type": "talk",
+      "types": ["talk"],
       "speakers": [
         {
           "name": "Alexandros Makris",
@@ -330,7 +330,7 @@
       "endTime": "16:10",
       "durationMinutes": 30,
       "title": "Afternoon Coffee, Sweets & Speaker Q&A",
-      "type": "break",
+      "types": ["break", "raffle"],
       "speakers": [],
       "abstract": "Grab an afternoon coffee and local treats in the courtyard while chatting 1-on-1 with our speakers.",
       "tags": ["Coffee", "Networking"]
@@ -342,7 +342,7 @@
       "endTime": "16:55",
       "durationMinutes": 45,
       "title": "Full-Stack AI Apps in Production with Firebase Genkit",
-      "type": "talk",
+      "types": ["talk"],
       "speakers": [
         {
           "name": "Georgia Nikolaidou",
@@ -366,7 +366,7 @@
       "endTime": "17:50",
       "durationMinutes": 45,
       "title": "Panel: Tech Careers & Open Source from Thessaloniki to the World",
-      "type": "talk",
+      "types": ["talk"],
       "speakers": [
         {
           "name": "Dimitris Alexiou",
@@ -403,7 +403,7 @@
       "endTime": "18:30",
       "durationMinutes": 35,
       "title": "Closing Remarks & Live DevFest Grand Raffle Draw",
-      "type": "raffle",
+      "types": ["raffle"],
       "speakers": [
         {
           "name": "Maria Konstantinou",
@@ -424,7 +424,7 @@
       "endTime": "19:30",
       "durationMinutes": 60,
       "title": "Networking, Pizza & Cold Beers",
-      "type": "break",
+      "types": ["break"],
       "speakers": [],
       "abstract": "Stick around in the OK!Thess courtyard until 19:00+ for hot pizza, cold beers, music, and relaxed community networking.",
       "tags": ["Pizza", "Beers", "Networking"]
