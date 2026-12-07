@@ -1,4 +1,18 @@
-import { EventData, Session, SessionType, Speaker } from '../../types/event';
+import {
+  EventData,
+  getSessionTypes,
+  Session,
+  SessionType,
+  Speaker,
+} from '../../types/event';
+
+const ALL_SESSION_TYPES: { id: SessionType; label: string }[] = [
+  { id: 'talk', label: 'Talk' },
+  { id: 'workshop', label: 'Workshop' },
+  { id: 'keynote', label: 'Keynote' },
+  { id: 'break', label: 'Break' },
+  { id: 'raffle', label: 'Raffle' },
+];
 
 interface SessionsTabProps {
   draft: EventData;
@@ -22,7 +36,7 @@ export function SessionsTab({
       endTime: '15:45',
       durationMinutes: 45,
       title: 'New Session Title',
-      type: 'talk',
+      types: ['talk'],
       speakers: [
         {
           name: 'Speaker Name',
@@ -158,7 +172,7 @@ export function SessionsTab({
             />
           </label>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
             <label className="flex flex-col gap-1 font-label text-label-sm">
               <span>Room</span>
               <select
@@ -178,30 +192,6 @@ export function SessionsTab({
                     {r.name}
                   </option>
                 ))}
-              </select>
-            </label>
-
-            <label className="flex flex-col gap-1 font-label text-label-sm">
-              <span>Type</span>
-              <select
-                value={activeSession.type}
-                onChange={(e) =>
-                  applyDraft((d) => ({
-                    ...d,
-                    sessions: d.sessions.map((s) =>
-                      s.id === activeSession.id
-                        ? { ...s, type: e.target.value as SessionType }
-                        : s
-                    ),
-                  }))
-                }
-                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-sm py-gutter-xs font-mono text-mono-sm"
-              >
-                <option value="talk">talk</option>
-                <option value="workshop">workshop</option>
-                <option value="keynote">keynote</option>
-                <option value="break">break</option>
-                <option value="raffle">raffle</option>
               </select>
             </label>
 
@@ -238,6 +228,73 @@ export function SessionsTab({
                 className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-sm py-gutter-xs font-mono text-mono-sm"
               />
             </label>
+          </div>
+
+          {/* Multi-Select Session Types */}
+          <div className="flex flex-col gap-1.5">
+            <span className="font-label text-label-sm">
+              Session Types (multi-select or None)
+            </span>
+            <div className="flex items-center gap-gutter-xs flex-wrap">
+              {(() => {
+                const currentTypes = getSessionTypes(activeSession);
+                return (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        applyDraft((d) => ({
+                          ...d,
+                          sessions: d.sessions.map((s) =>
+                            s.id === activeSession.id
+                              ? { ...s, types: [], type: undefined }
+                              : s
+                          ),
+                        }))
+                      }
+                      aria-pressed={currentTypes.length === 0}
+                      className={`px-gutter-md py-1 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline font-label text-label-sm transition-colors ${
+                        currentTypes.length === 0
+                          ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                          : 'bg-light-surface-container dark:bg-dark-surface-container'
+                      }`}
+                    >
+                      None (Clear)
+                    </button>
+                    {ALL_SESSION_TYPES.map((opt) => {
+                      const active = currentTypes.includes(opt.id);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            const nextTypes = active
+                              ? currentTypes.filter((t) => t !== opt.id)
+                              : [...currentTypes, opt.id];
+                            applyDraft((d) => ({
+                              ...d,
+                              sessions: d.sessions.map((s) =>
+                                s.id === activeSession.id
+                                  ? { ...s, types: nextTypes, type: undefined }
+                                  : s
+                              ),
+                            }));
+                          }}
+                          className={`px-gutter-md py-1 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline font-label text-label-sm transition-colors ${
+                            active
+                              ? 'bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main'
+                              : 'bg-light-surface-container dark:bg-dark-surface-container'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </>
+                );
+              })()}
+            </div>
           </div>
 
           <label className="flex flex-col gap-1 font-label text-label-sm">

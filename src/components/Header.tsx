@@ -28,7 +28,7 @@ export function Header({
   agendaCount,
 }: HeaderProps) {
   const [logoError, setLogoError] = useState(false);
-  const headerLogo = event.chapter?.logoUrl || event.logoUrl;
+  const headerLogo = event.logoUrl;
 
   return (
     <header className="sticky top-0 z-30 bg-light-canvas dark:bg-dark-canvas border-b-[1.5px] border-light-outline dark:border-dark-outline px-gutter-lg md:px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-sm no-print">
@@ -36,20 +36,22 @@ export function Header({
         <button
           type="button"
           onClick={() => onTabChange('schedule')}
-          className="flex items-center gap-gutter-sm text-left min-w-0"
+          aria-label={`${event.eventName} ${event.eventYear} Schedule`}
+          className="flex items-center shrink-0"
         >
-          {headerLogo && !logoError && (
+          {headerLogo && !logoError ? (
             <img
               src={headerLogo}
-              alt={`${event.chapterName} logo`}
+              alt={`${event.eventName} ${event.eventYear} logo`}
               onError={() => setLogoError(true)}
               className="max-h-[36px] md:max-h-[44px] w-auto object-contain rounded-sm shrink-0"
             />
+          ) : (
+            <span className="font-display text-title-md text-light-on-canvas dark:text-dark-on-canvas">
+              <span className="font-mono text-google-blue">{'{'}</span> {event.eventName}{' '}
+              <span className="font-mono text-google-green">{'}'}</span>
+            </span>
           )}
-
-          <span className="hidden sm:inline font-display text-title-md text-light-on-canvas dark:text-dark-on-canvas truncate">
-            {event.chapterName}
-          </span>
         </button>
 
         <span className="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface whitespace-nowrap shrink-0 tabular-nums">
