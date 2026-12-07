@@ -11,7 +11,7 @@ An open-source, mobile-first Progressive Web App (PWA) built for **Google Develo
 
 ### 1. Browse the Conference Schedule (`Schedule` tab)
 - **Single-Track or Multi-Track Views**: Automatically adapts to the event's rooms. On mobile, filter by room using the top pills; on desktop, view parallel tracks side-by-side.
-- **Filter by Type**: Quickly filter by **All Types**, **Live Now**, **Talks**, **Workshops**, or **Breaks**.
+- **Filter by Type**: Dynamic filter pills automatically adapt to the event's sessions (**All Types**, plus **Live Now** when active, and **Talks**, **Workshops**, **Keynotes**, **Breaks**, or **Raffles** when present).
 - **Spot the Live Session**: Currently active talks are highlighted with a bold blue border, an animated **● LIVE NOW** badge, and a remaining-minutes progress bar. Tap **Jump to Live** to scroll straight to what's happening on stage.
 - **Session Details**: Tap any session card to open its dedicated detail page (`#/session/:id`) with the full abstract, topic tags, speaker bios, social links, and a **Share Session** button.
 
@@ -33,8 +33,8 @@ An open-source, mobile-first Progressive Web App (PWA) built for **Google Develo
 
 ### 5. Venue, Wi-Fi & Chapter Info (`Info` tab)
 - View the venue street address and tap **Open in Google Maps** for directions.
-- Copy the event Wi-Fi password in one tap.
-- Explore the **Host Chapter Profile** card and read the event Code of Conduct.
+- Copy the event Wi-Fi password in one tap (with reveal/hide privacy toggle), or tap **Show Wi-Fi QR** so someone next to you can scan and connect with their native phone camera.
+- Explore the **Host Chapter Profile** card, organizer profiles (with LinkedIn links), and the event Code of Conduct.
 
 ### 6. Dark/Light Mode & Install as Mobile App (PWA)
 - Toggle **Dark / Light Mode** anytime using the moon/sun button in the top-right header (saved per event).

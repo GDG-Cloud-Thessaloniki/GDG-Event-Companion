@@ -28,7 +28,15 @@ interface ScheduleViewProps {
   onNavigateTab: (tab: AppTab) => void;
 }
 
-type TypeFilter = 'all' | 'live' | 'talk' | 'workshop' | 'break';
+type TypeFilter = 'all' | 'live' | 'talk' | 'workshop' | 'keynote' | 'break' | 'raffle';
+
+const CATEGORY_PILLS: { id: Exclude<TypeFilter, 'all' | 'live'>; label: string }[] = [
+  { id: 'talk', label: 'Talks' },
+  { id: 'workshop', label: 'Workshops' },
+  { id: 'keynote', label: 'Keynotes' },
+  { id: 'break', label: 'Breaks' },
+  { id: 'raffle', label: 'Raffles' },
+];
 
 function getRoomHeaderTone(colorToken?: string): string {
   switch (colorToken) {
@@ -50,10 +58,7 @@ function matchesTypeFilter(
 ): boolean {
   if (filter === 'all') return true;
   if (filter === 'live') return isLive;
-  if (filter === 'talk') return session.type === 'talk' || session.type === 'keynote';
-  if (filter === 'workshop') return session.type === 'workshop';
-  if (filter === 'break') return session.type === 'break' || session.type === 'raffle';
-  return true;
+  return session.type === filter;
 }
 
 export function ScheduleView({
@@ -130,6 +135,22 @@ export function ScheduleView({
     }
   };
 
+  const availableTypePills = useMemo(() => {
+    const presentTypes = new Set(event.sessions.map((s) => s.type));
+    const pills: { id: TypeFilter; label: string; dot?: boolean }[] = [
+      { id: 'all', label: 'All Types' },
+    ];
+    if (liveCount > 0) {
+      pills.push({ id: 'live', label: 'Live Now', dot: true });
+    }
+    for (const cat of CATEGORY_PILLS) {
+      if (presentTypes.has(cat.id)) {
+        pills.push(cat);
+      }
+    }
+    return pills;
+  }, [event.sessions, liveCount]);
+
   const desktopGridCols =
     event.rooms.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3';
 
@@ -200,17 +221,9 @@ export function ScheduleView({
           </div>
         )}
 
-        {/* Quick Type Chips */}
+        {/* Quick Type Chips (Dynamic) */}
         <div className="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar">
-          {(
-            [
-              { id: 'all', label: 'All Types' },
-              { id: 'live', label: 'Live Now', dot: true },
-              { id: 'talk', label: 'Talks' },
-              { id: 'workshop', label: 'Workshops' },
-              { id: 'break', label: 'Breaks' },
-            ] as { id: TypeFilter; label: string; dot?: boolean }[]
-          ).map((chip) => {
+          {availableTypePills.map((chip) => {
             const active = typeFilter === chip.id;
             return (
               <button

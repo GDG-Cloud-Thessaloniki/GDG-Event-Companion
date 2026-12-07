@@ -1,12 +1,11 @@
 import { useEffect } from 'react';
 import { EventData } from '../types/event';
 
-export function generateFaviconDataUrl(logoUrl: string): Promise<string> {
+export function generateLogoBadgeDataUrl(logoUrl: string, size = 64): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      const size = 64;
       const canvas = document.createElement('canvas');
       canvas.width = size;
       canvas.height = size;
@@ -16,28 +15,32 @@ export function generateFaviconDataUrl(logoUrl: string): Promise<string> {
         return;
       }
 
-      // Draw a crisp Neo-Brutalist rounded badge background so any logo reads cleanly in browser tabs
-      const radius = 14;
+      const radius = Math.round(size * 0.22);
+      const borderInset = Math.max(2, Math.round(size * 0.03));
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.moveTo(radius, 2);
-      ctx.lineTo(size - radius, 2);
-      ctx.quadraticCurveTo(size - 2, 2, size - 2, radius);
-      ctx.lineTo(size - 2, size - radius);
-      ctx.quadraticCurveTo(size - 2, size - 2, size - radius, size - 2);
-      ctx.lineTo(radius, size - 2);
-      ctx.quadraticCurveTo(2, size - 2, 2, size - radius);
-      ctx.lineTo(2, radius);
-      ctx.quadraticCurveTo(2, 2, radius, 2);
+      ctx.moveTo(radius, borderInset);
+      ctx.lineTo(size - radius, borderInset);
+      ctx.quadraticCurveTo(size - borderInset, borderInset, size - borderInset, radius);
+      ctx.lineTo(size - borderInset, size - radius);
+      ctx.quadraticCurveTo(
+        size - borderInset,
+        size - borderInset,
+        size - radius,
+        size - borderInset
+      );
+      ctx.lineTo(radius, size - borderInset);
+      ctx.quadraticCurveTo(borderInset, size - borderInset, borderInset, size - radius);
+      ctx.lineTo(borderInset, radius);
+      ctx.quadraticCurveTo(borderInset, borderInset, radius, borderInset);
       ctx.closePath();
       ctx.fill();
 
       ctx.strokeStyle = '#1E1E1E';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = Math.max(2, Math.round(size * 0.045));
       ctx.stroke();
 
-      // Scale logo preserving aspect ratio inside 52x52 inner box
-      const padding = 6;
+      const padding = Math.round(size * 0.1);
       const maxDim = size - padding * 2;
       const naturalW = img.naturalWidth || img.width || maxDim;
       const naturalH = img.naturalHeight || img.height || maxDim;
@@ -60,14 +63,20 @@ export function generateFaviconDataUrl(logoUrl: string): Promise<string> {
   });
 }
 
-function updateLinkTag(rel: string, href: string) {
+export function generateFaviconDataUrl(logoUrl: string): Promise<string> {
+  return generateLogoBadgeDataUrl(logoUrl, 64);
+}
+
+function updateLinkTag(rel: string, href: string, type = 'image/png') {
   let link = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
   if (!link) {
     link = document.createElement('link');
     link.rel = rel;
     document.head.appendChild(link);
   }
-  link.type = 'image/png';
+  if (type) {
+    link.type = type;
+  }
   link.href = href;
 }
 
@@ -80,18 +89,53 @@ export function useDynamicFavicon(event: EventData | null) {
     if (!event.logoUrl) return;
 
     let cancelled = false;
-    generateFaviconDataUrl(event.logoUrl)
-      .then((dataUrl) => {
+    let manifestBlobUrl: string | null = null;
+
+    Promise.all([
+      generateLogoBadgeDataUrl(event.logoUrl, 64),
+      generateLogoBadgeDataUrl(event.logoUrl, 192),
+    ])
+      .then(([favicon64, icon192]) => {
         if (cancelled) return;
-        updateLinkTag('icon', dataUrl);
-        updateLinkTag('apple-touch-icon', dataUrl);
+        updateLinkTag('icon', favicon64, 'image/png');
+        updateLinkTag('apple-touch-icon', icon192, 'image/png');
+
+        // Dynamically update PWA manifest blob with the Event Logo
+        const manifestPayload = {
+          name: `${event.eventName} ${event.eventYear} — ${event.chapterName}`,
+          short_name: `${event.eventName} ${event.eventYear}`,
+          description:
+            event.info?.description ||
+            `Event companion for ${event.chapterName} ${event.eventName} ${event.eventYear}`,
+          start_url: window.location.href.split('#')[0],
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#F0F0F0',
+          theme_color: '#1E1E1E',
+          icons: [
+            {
+              src: icon192,
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any maskable',
+            },
+          ],
+        };
+        const blob = new Blob([JSON.stringify(manifestPayload)], {
+          type: 'application/manifest+json',
+        });
+        manifestBlobUrl = URL.createObjectURL(blob);
+        updateLinkTag('manifest', manifestBlobUrl, 'application/manifest+json');
       })
       .catch(() => {
-        // Keep static fallback icon from index.html if logoUrl fails CORS or load
+        // Keep static fallback icon & manifest from index.html if logoUrl fails CORS or load
       });
 
     return () => {
       cancelled = true;
+      if (manifestBlobUrl) {
+        URL.revokeObjectURL(manifestBlobUrl);
+      }
     };
   }, [event]);
 }

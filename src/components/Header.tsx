@@ -47,7 +47,7 @@ export function Header({
             />
           )}
 
-          <span className="font-display text-label-lg sm:text-title-md text-light-on-canvas dark:text-dark-on-canvas truncate">
+          <span className="hidden sm:inline font-display text-title-md text-light-on-canvas dark:text-dark-on-canvas truncate">
             {event.chapterName}
           </span>
         </button>

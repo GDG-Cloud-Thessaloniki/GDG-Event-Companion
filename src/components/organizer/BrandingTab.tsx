@@ -1,5 +1,5 @@
 import { ChangeEvent } from 'react';
-import { EventData, ThemePreset } from '../../types/event';
+import { EventData, Organizer, ThemePreset } from '../../types/event';
 
 interface BrandingTabProps {
   draft: EventData;
@@ -229,11 +229,11 @@ export function BrandingTab({
         </div>
       </div>
 
-      {/* Logo & Favicon Tester */}
+      {/* Event Logo & Favicon Tester */}
       <div className="p-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container flex flex-col gap-gutter-sm">
         <div className="flex items-center justify-between gap-gutter-sm flex-wrap">
           <span className="font-label text-label-lg">
-            Logo URL &amp; Automatic 64×64 Favicon Preview
+            Event Logo &amp; Automatic 64×64 Favicon Preview
           </span>
           <label className="cursor-pointer px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-main dark:bg-dark-track-main text-light-on-track-main dark:text-dark-on-track-main font-label text-label-sm">
             Upload Local Image
@@ -277,6 +277,130 @@ export function BrandingTab({
               <span className="font-mono text-mono-sm">N/A</span>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Organizers Editor */}
+      <div className="p-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container flex flex-col gap-gutter-sm">
+        <div className="flex items-center justify-between gap-gutter-sm">
+          <h3 className="font-label text-label-lg">Organizers (Info Screen)</h3>
+          <button
+            type="button"
+            onClick={() => {
+              const newOrg: Organizer = {
+                name: 'New Organizer',
+                role: 'Organizer',
+                avatarUrl: './assets/organizers/organizer.jpg',
+                linkedinUrl: '',
+              };
+              applyDraft((d) => ({
+                ...d,
+                info: { ...d.info, organizers: [...d.info.organizers, newOrg] },
+              }));
+            }}
+            className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-workshop dark:bg-dark-track-workshop text-light-on-track-workshop dark:text-dark-on-track-workshop font-label text-label-sm"
+          >
+            + Add Organizer
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-gutter-sm">
+          {draft.info.organizers.map((org, idx) => (
+            <div
+              key={idx}
+              className="p-gutter-sm rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface grid grid-cols-1 sm:grid-cols-2 gap-gutter-xs"
+            >
+              <input
+                type="text"
+                aria-label="Organizer name"
+                placeholder="Full Name"
+                value={org.name}
+                onChange={(e) =>
+                  applyDraft((d) => ({
+                    ...d,
+                    info: {
+                      ...d.info,
+                      organizers: d.info.organizers.map((item, i) =>
+                        i === idx ? { ...item, name: e.target.value } : item
+                      ),
+                    },
+                  }))
+                }
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-1 font-body text-body-sm"
+              />
+              <input
+                type="text"
+                aria-label="Organizer role"
+                placeholder="Role (e.g. Lead Organizer)"
+                value={org.role}
+                onChange={(e) =>
+                  applyDraft((d) => ({
+                    ...d,
+                    info: {
+                      ...d.info,
+                      organizers: d.info.organizers.map((item, i) =>
+                        i === idx ? { ...item, role: e.target.value } : item
+                      ),
+                    },
+                  }))
+                }
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-1 font-body text-body-sm"
+              />
+              <input
+                type="text"
+                aria-label="Organizer avatarUrl"
+                placeholder="./assets/organizers/name.jpg"
+                value={org.avatarUrl ?? ''}
+                onChange={(e) =>
+                  applyDraft((d) => ({
+                    ...d,
+                    info: {
+                      ...d.info,
+                      organizers: d.info.organizers.map((item, i) =>
+                        i === idx ? { ...item, avatarUrl: e.target.value } : item
+                      ),
+                    },
+                  }))
+                }
+                className="rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-1 font-mono text-mono-sm"
+              />
+              <div className="flex items-center gap-gutter-xs">
+                <input
+                  type="url"
+                  aria-label="Organizer LinkedIn URL"
+                  placeholder="https://www.linkedin.com/in/..."
+                  value={org.linkedinUrl ?? ''}
+                  onChange={(e) =>
+                    applyDraft((d) => ({
+                      ...d,
+                      info: {
+                        ...d.info,
+                        organizers: d.info.organizers.map((item, i) =>
+                          i === idx ? { ...item, linkedinUrl: e.target.value } : item
+                        ),
+                      },
+                    }))
+                  }
+                  className="flex-1 min-w-0 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-1 font-mono text-mono-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    applyDraft((d) => ({
+                      ...d,
+                      info: {
+                        ...d.info,
+                        organizers: d.info.organizers.filter((_, i) => i !== idx),
+                      },
+                    }))
+                  }
+                  className="font-mono text-mono-sm text-google-red px-2"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

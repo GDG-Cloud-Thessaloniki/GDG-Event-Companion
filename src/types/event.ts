@@ -69,6 +69,8 @@ export interface Organizer {
   name: string;
   role: string;
   handle?: string;
+  avatarUrl?: string;
+  linkedinUrl?: string;
 }
 
 export interface ChapterSocials {
@@ -93,6 +95,7 @@ export interface EventInfo {
   wifi?: {
     ssid: string;
     password: string;
+    security?: 'WPA' | 'WEP' | 'nopass';
   };
   codeOfConduct: string;
   organizers: Organizer[];
