@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { EventData } from '../types/event';
+import { SpeakerAvatar } from '../components/SpeakerAvatar';
 
 interface InfoViewProps {
   event: EventData;
@@ -157,15 +158,38 @@ export function InfoView({ event }: InfoViewProps) {
               key={org.name}
               className="p-gutter-md rounded-md border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container flex items-center justify-between gap-gutter-sm"
             >
-              <div>
-                <div className="font-label text-label-lg">{org.name}</div>
-                <div className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  {org.role}
+              <div className="flex items-center gap-gutter-sm min-w-0">
+                <SpeakerAvatar
+                  speaker={{
+                    name: org.name,
+                    role: org.role,
+                    company: '',
+                    avatarUrl: org.avatarUrl,
+                  }}
+                  sizeClass="w-11 h-11"
+                />
+                <div className="min-w-0">
+                  <div className="font-label text-label-lg truncate">{org.name}</div>
+                  <div className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                    {org.role}
+                  </div>
                 </div>
               </div>
-              {org.handle && (
-                <span className="font-mono text-mono-sm text-google-blue">{org.handle}</span>
-              )}
+
+              <div className="flex items-center gap-gutter-xs shrink-0">
+                {org.linkedinUrl && org.linkedinUrl.trim() && (
+                  <a
+                    href={org.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${org.name} on LinkedIn`}
+                    className="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface hover:bg-light-track-main dark:hover:bg-dark-track-main font-mono text-mono-sm transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">work</span>
+                    <span>LinkedIn</span>
+                  </a>
+                )}
+              </div>
             </div>
           ))}
         </div>

@@ -35,22 +35,30 @@
       {
         "name": "Dimitris Alexiou",
         "role": "GDG Cloud Lead",
-        "handle": "@dalexiou"
+        "handle": "@dalexiou",
+        "avatarUrl": "./assets/organizers/dimitris-alexiou.jpg",
+        "linkedinUrl": "https://www.linkedin.com/company/gdg-cloud-thessaloniki/"
       },
       {
         "name": "Eleni Papadopoulou",
         "role": "Program & Speakers Lead",
-        "handle": "@epapadopoulou"
+        "handle": "@epapadopoulou",
+        "avatarUrl": "./assets/organizers/eleni-papadopoulou.jpg",
+        "linkedinUrl": "https://www.linkedin.com/company/gdg-cloud-thessaloniki/"
       },
       {
         "name": "Nikos Georgiou",
         "role": "Workshops & Infra Lead",
-        "handle": "@ngeorgiou"
+        "handle": "@ngeorgiou",
+        "avatarUrl": "./assets/organizers/nikos-georgiou.jpg",
+        "linkedinUrl": "https://www.linkedin.com/company/gdg-cloud-thessaloniki/"
       },
       {
         "name": "Maria Konstantinou",
         "role": "Community & Sponsors Lead",
-        "handle": "@mkonstantinou"
+        "handle": "@mkonstantinou",
+        "avatarUrl": "./assets/organizers/maria-konstantinou.jpg",
+        "linkedinUrl": "https://www.linkedin.com/company/gdg-cloud-thessaloniki/"
       }
     ]
   },

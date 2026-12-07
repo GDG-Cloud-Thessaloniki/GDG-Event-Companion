@@ -82,14 +82,14 @@ All event content is loaded dynamically from [`public/data/event.json`](public/d
 | `googleMapsUrl` | `"https://maps.google.com/?q=OK!Thess"` | Powers the **"Open in Google Maps"** CTA button in the **Info** tab. |
 | `date` | `"2026-12-12"` | Event date (`YYYY-MM-DD`) used for **LIVE NOW** detection. |
 | `timezone` | `"Europe/Athens"` | IANA timezone (defaults to `"Europe/Athens"`) so **LIVE NOW** matches the venue clock. |
-| `logoUrl` | `"./assets/logo.svg"` | Path or URL to the event/chapter logo. |
+| `logoUrl` | `"./assets/logo.svg"` | **Event Logo** (e.g., DevFest or Build with AI logo). Powers the `64×64` browser favicon, `192×192` Apple/PWA Home Screen icon, and `#/organizer` preview. |
 | `themePreset` | `"devfest"` | `"devfest"` \| `"build-with-ai"` \| `"default"`. |
-| `chapter` | `{ name, logoUrl, description, socials }` | Drives the **Host Chapter** card in the **Info** tab (`website`, `linkedin`, `instagram`, `github`). |
+| `chapter` | `{ name, logoUrl, description, socials }` | Drives the **Chapter Logo** in the top-left Header (falling back to `logoUrl` if empty) and the **Host Chapter** card in the **Info** tab (`website`, `linkedin`, `instagram`, `github`). |
+| `info.organizers` | `[{ name, role, avatarUrl, linkedinUrl }]` | Renders organizer cards in the **Info** tab with circular photos (Google-colored initials fallback) and clickable **LinkedIn** pill links. |
 
-### Dynamic Logo Scaling & Automatic `64×64` Favicon
-- Drop any PNG, JPG, SVG, or WebP logo of **any resolution or aspect ratio** into `public/assets/` (e.g., `public/assets/logo.png`) and set `"logoUrl": "./assets/logo.png"`.
-- **Header**: Automatically scales to `max-height: 36px` (mobile) / `44px` (desktop) with `width: auto; object-fit: contain`.
-- **Favicon**: `useDynamicFavicon` draws `logoUrl` onto an offscreen `64×64` `<canvas>` inside a Neo-Brutalist badge, exports a PNG Data URL, and updates `<link rel="icon">`, `<link rel="apple-touch-icon">`, and `document.title` (`${eventName} ${eventYear} | ${chapterName}`).
+### Separate Event Logo (`logoUrl`) vs. Chapter Logo (`chapter.logoUrl`) & Dynamic PWA Icon
+- **`logoUrl` (Event Logo):** Drop any PNG, JPG, SVG, or WebP event logo into `public/assets/` (e.g., `public/assets/2026-devfest.png`) and set `"logoUrl": "./assets/2026-devfest.png"`. `useDynamicFavicon` draws it onto offscreen `64×64` and `192×192` `<canvas>` badges to dynamically update `<link rel="icon">`, `<link rel="apple-touch-icon">`, the PWA `<link rel="manifest">` blob, and `document.title` (`${eventName} ${eventYear} | ${chapterName}`).
+- **`chapter.logoUrl` (Chapter Logo):** Rendered in the top-left **Header** (scaled to `max-height: 36px` mobile / `44px` desktop) and in the **Host Chapter** card on the **Info** tab. On mobile (`< 640px`), `chapterName` text is hidden to prevent truncation, showing only the Chapter Logo + Event Pill (`DevFest 2026`). Falls back to `logoUrl` if `chapter.logoUrl` is empty.
 
 ### Year-Based Speaker Photos (`public/assets/speakers/<eventId>/`)
 Store speaker headshots inside an event-scoped folder:
@@ -102,9 +102,10 @@ Reference them in `event.json` with relative paths:
 ```
 If `avatarUrl` is empty or fails to load offline, `SpeakerAvatar` automatically renders a crisp Google-colored initials badge.
 
-### Single-Room vs. Multi-Room Layout (`rooms`: 1 to 3)
+### Single-Room vs. Multi-Room & Dynamic Type Filters
 - **1 Room (`rooms.length === 1`)**: Room filter pills are hidden on both mobile and desktop; the room name appears in the schedule subheader above a focused single-column timeline.
 - **2–3 Rooms (`rooms.length > 1`)**: Mobile shows room filter pills (`All Rooms` + rooms); desktop shows side-by-side track columns (`colorToken`: `"main"`, `"workshop"`, `"break"`, `"raffle"`).
+- **Dynamic Session Type Filter Pills**: The Schedule view automatically generates category pills (`Talks`, `Workshops`, `Keynotes`, `Breaks`, `Raffles`) **only** for session types that actually exist in `sessions` (plus `Live Now` when a session is active), so empty categories are never shown.
 
 ---
 

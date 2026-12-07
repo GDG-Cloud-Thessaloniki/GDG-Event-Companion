@@ -69,6 +69,8 @@ export interface Organizer {
   name: string;
   role: string;
   handle?: string;
+  avatarUrl?: string;
+  linkedinUrl?: string;
 }
 
 export interface ChapterSocials {
