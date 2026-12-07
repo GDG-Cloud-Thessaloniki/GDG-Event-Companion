@@ -8,7 +8,7 @@
   "googleMapsUrl": "https://maps.google.com/?q=OK!Thess+Komotinis+2+Thessaloniki",
   "date": "2026-12-12",
   "timezone": "Europe/Athens",
-  "logoUrl": "./assets/logo.svg",
+  "logoUrl": "./assets/2026-devfest.png",
   "themePreset": "devfest",
   "chapter": {
     "name": "GDG Cloud Thessaloniki",
@@ -36,13 +36,17 @@
         "name": "Efstathios Iosifidis",
         "role": "GDG Organizer Ninja",
         "handle": "@eiosifidis",
-        "linkedin": "https://www.linkedin.com/in/eiosifidis/"
+        "linkedin": "https://www.linkedin.com/in/eiosifidis/",
+        "avatarUrl": "./assets/speakers/stathis.png",
+        "linkedinUrl": "https://www.linkedin.com/in/eiosifidis/"
       },
       {
         "name": "Katia Tsironi",
         "role": "GDG Organizer",
         "handle": "@katia-tsironi",
-        "linkedin": "https://www.linkedin.com/in/katia-tsironi/"
+        "linkedin": "https://www.linkedin.com/in/katia-tsironi/",
+        "avatarUrl": "./assets/speakers/katia.png",
+        "linkedinUrl": "https://www.linkedin.com/in/katia-tsironi/"
       }
     ]
   },
