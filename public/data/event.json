@@ -28,7 +28,8 @@
     "mapsUrl": "https://maps.google.com/?q=OK!Thess+Komotinis+2+Thessaloniki",
     "wifi": {
       "ssid": "OKThess_DevFest26",
-      "password": "BuildWithGDG2026"
+      "password": "BuildWithGDG2026",
+      "security": "WPA"
     },
     "codeOfConduct": "GDG Cloud Thessaloniki is dedicated to providing a harassment-free, welcoming, and inclusive conference experience for everyone regardless of gender, identity, background, or experience level. Be respectful, collaborative, and kind to fellow attendees, speakers, and staff.",
     "organizers": [

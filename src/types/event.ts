@@ -95,6 +95,7 @@ export interface EventInfo {
   wifi?: {
     ssid: string;
     password: string;
+    security?: 'WPA' | 'WEP' | 'nopass';
   };
   codeOfConduct: string;
   organizers: Organizer[];

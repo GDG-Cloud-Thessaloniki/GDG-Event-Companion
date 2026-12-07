@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EventData } from '../types/event';
 import { SpeakerAvatar } from '../components/SpeakerAvatar';
+import { buildWifiQrPayload } from '../utils/wifi';
 
 interface InfoViewProps {
   event: EventData;
@@ -8,6 +9,9 @@ interface InfoViewProps {
 
 export function InfoView({ event }: InfoViewProps) {
   const [copiedWifi, setCopiedWifi] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showWifiQr, setShowWifiQr] = useState(false);
+  const [wifiQrUrl, setWifiQrUrl] = useState('');
   const [chapterLogoError, setChapterLogoError] = useState(false);
 
   const venueName = event.info.venueName || event.location;
@@ -34,6 +38,35 @@ export function InfoView({ event }: InfoViewProps) {
       // Ignore clipboard errors
     }
   };
+
+  useEffect(() => {
+    if (!showWifiQr || !event.info.wifi) return;
+    let cancelled = false;
+    const payload = buildWifiQrPayload({
+      ssid: event.info.wifi.ssid,
+      password: event.info.wifi.password,
+      security: event.info.wifi.security ?? 'WPA',
+    });
+
+    import('qrcode')
+      .then((QRCode) =>
+        QRCode.toDataURL(payload, {
+          width: 220,
+          margin: 2,
+          color: { dark: '#1E1E1E', light: '#FFFFFF' },
+        })
+      )
+      .then((url) => {
+        if (!cancelled) setWifiQrUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setWifiQrUrl('');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [showWifiQr, event.info.wifi]);
 
   return (
     <div className="max-w-3xl mx-auto flex flex-col gap-gutter-xl">
@@ -79,23 +112,63 @@ export function InfoView({ event }: InfoViewProps) {
           {event.info.wifi && (
             <div className="p-gutter-md rounded-lg border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container flex flex-col justify-between gap-gutter-sm">
               <div className="flex flex-col gap-gutter-xs">
-                <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  EVENT WI-FI
-                </span>
+                <div className="flex items-center justify-between gap-gutter-xs">
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    EVENT WI-FI
+                  </span>
+                  <span className="font-mono text-[11px] px-2 py-0.5 rounded-full border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface">
+                    {event.info.wifi.security ?? 'WPA'}
+                  </span>
+                </div>
                 <span className="font-title text-title-md font-mono">{event.info.wifi.ssid}</span>
               </div>
-              <div className="flex items-center justify-between gap-gutter-sm">
-                <code className="font-mono text-mono-sm px-2.5 py-1 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface truncate">
-                  {event.info.wifi.password}
+
+              <div className="flex items-center gap-gutter-xs">
+                <code className="flex-1 min-w-0 font-mono text-mono-sm px-2.5 py-1.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface truncate">
+                  {showPassword ? event.info.wifi.password : '••••••••••••'}
                 </code>
                 <button
                   type="button"
-                  onClick={handleCopyWifi}
-                  className="px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm shrink-0"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide Password' : 'Show Password'}
+                  title={showPassword ? 'Hide Password' : 'Show Password'}
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface hover:bg-light-track-main dark:hover:bg-dark-track-main shrink-0"
                 >
-                  {copiedWifi ? 'Copied!' : 'Copy Pass'}
+                  <span className="material-symbols-outlined text-[18px]">
+                    {showPassword ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyWifi}
+                  className="px-gutter-md py-1 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm shrink-0"
+                >
+                  {copiedWifi ? 'Copied!' : 'Copy'}
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setShowWifiQr((v) => !v)}
+                aria-expanded={showWifiQr}
+                className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface hover:bg-light-track-break dark:hover:bg-dark-track-break font-label text-label-sm transition-colors"
+              >
+                <span className="material-symbols-outlined text-[16px]">qr_code_2</span>
+                <span>{showWifiQr ? 'Hide Wi-Fi QR' : 'Show Wi-Fi QR'}</span>
+              </button>
+
+              {showWifiQr && wifiQrUrl && (
+                <div className="p-gutter-md rounded-lg border-[1.5px] border-[#1E1E1E] bg-white text-[#1E1E1E] flex flex-col items-center text-center gap-gutter-xs">
+                  <img
+                    src={wifiQrUrl}
+                    alt={`Wi-Fi QR code for ${event.info.wifi.ssid}`}
+                    className="w-40 h-40"
+                  />
+                  <span className="font-body text-body-sm text-[#5F6368]">
+                    Scan with your phone camera to connect automatically
+                  </span>
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -86,6 +86,7 @@ All event content is loaded dynamically from [`public/data/event.json`](public/d
 | `themePreset` | `"devfest"` | `"devfest"` \| `"build-with-ai"` \| `"default"`. |
 | `chapter` | `{ name, logoUrl, description, socials }` | Drives the **Chapter Logo** in the top-left Header (falling back to `logoUrl` if empty) and the **Host Chapter** card in the **Info** tab (`website`, `linkedin`, `instagram`, `github`). |
 | `info.organizers` | `[{ name, role, avatarUrl, linkedinUrl }]` | Renders organizer cards in the **Info** tab with circular photos (Google-colored initials fallback) and clickable **LinkedIn** pill links. |
+| `info.wifi` | `{ ssid, password, security }` | Drives the **Event Wi-Fi** card in the **Info** tab with masked password reveal, one-tap copy, and a dynamic **Show Wi-Fi QR** (`WPA` \| `WEP` \| `nopass`, default `WPA`) for peer-to-peer phone camera scanning. |
 
 ### Separate Event Logo (`logoUrl`) vs. Chapter Logo (`chapter.logoUrl`) & Dynamic PWA Icon
 - **`logoUrl` (Event Logo):** Drop any PNG, JPG, SVG, or WebP event logo into `public/assets/` (e.g., `public/assets/2026-devfest.png`) and set `"logoUrl": "./assets/2026-devfest.png"`. `useDynamicFavicon` draws it onto offscreen `64×64` and `192×192` `<canvas>` badges to dynamically update `<link rel="icon">`, `<link rel="apple-touch-icon">`, the PWA `<link rel="manifest">` blob, and `document.title` (`${eventName} ${eventYear} | ${chapterName}`).

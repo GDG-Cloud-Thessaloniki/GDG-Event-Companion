@@ -33,7 +33,7 @@ An open-source, mobile-first Progressive Web App (PWA) built for **Google Develo
 
 ### 5. Venue, Wi-Fi & Chapter Info (`Info` tab)
 - View the venue street address and tap **Open in Google Maps** for directions.
-- Copy the event Wi-Fi password in one tap.
+- Copy the event Wi-Fi password in one tap (with reveal/hide privacy toggle), or tap **Show Wi-Fi QR** so someone next to you can scan and connect with their native phone camera.
 - Explore the **Host Chapter Profile** card, organizer profiles (with LinkedIn links), and the event Code of Conduct.
 
 ### 6. Dark/Light Mode & Install as Mobile App (PWA)
