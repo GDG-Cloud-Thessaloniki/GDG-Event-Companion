@@ -1,0 +1,57 @@
+{
+  "eventId": "gdg-cloud-thessaloniki-devfest-2026",
+  "chapterName": "GDG Cloud Thessaloniki",
+  "eventName": "DevFest 2026",
+  "activities": [
+    {
+      "id": "act-packt",
+      "type": "raffle",
+      "code": "DF26-PACKT",
+      "title": "Packt Publishing Tech Books Raffle",
+      "sponsor": "Packt Publishing",
+      "prize": "5x eBook Vouchers",
+      "formUrl": "https://forms.gle/packt-devfest-2026",
+      "status": "active"
+    },
+    {
+      "id": "act-cncf",
+      "type": "quiz",
+      "code": "DF26-CNCF",
+      "title": "Cloud Native & Kubernetes Quiz",
+      "sponsor": "CNCF Thessaloniki",
+      "prize": "CNCF Swag & Hoodie",
+      "formUrl": "https://forms.gle/cncf-devfest-2026",
+      "status": "active"
+    },
+    {
+      "id": "act-onlyoffice",
+      "type": "raffle",
+      "code": "DF26-ONLYOFFICE",
+      "title": "ONLYOFFICE Booth Raffle",
+      "sponsor": "ONLYOFFICE",
+      "prize": "ONLYOFFICE Merch & License",
+      "formUrl": "https://forms.gle/onlyoffice-devfest-2026",
+      "status": "active"
+    },
+    {
+      "id": "act-pygmart",
+      "type": "raffle",
+      "code": "DF26-PYGMART",
+      "title": "Pygmart Community Raffle",
+      "sponsor": "Pygmart",
+      "prize": "Developer Gear Pack",
+      "formUrl": "https://forms.gle/pygmart-devfest-2026",
+      "status": "active"
+    },
+    {
+      "id": "act-airgop",
+      "type": "quiz",
+      "code": "DF26-AIRGOP",
+      "title": "AI & Go Programming Challenge",
+      "sponsor": "AirGoP",
+      "prize": "Mechanical Keyboard",
+      "formUrl": "https://forms.gle/airgop-devfest-2026",
+      "status": "active"
+    }
+  ]
+}

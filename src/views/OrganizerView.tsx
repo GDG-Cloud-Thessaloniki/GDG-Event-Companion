@@ -13,7 +13,7 @@ import { loadPoolState, PoolState } from '../utils/spinnerPool';
 import { BrandingTab } from '../components/organizer/BrandingTab';
 import { RoomsTab } from '../components/organizer/RoomsTab';
 import { SessionsTab } from '../components/organizer/SessionsTab';
-import { ActivitiesTab } from '../components/organizer/ActivitiesTab';
+import { ActivitiesTab, QrEncodingMode } from '../components/organizer/ActivitiesTab';
 
 interface OrganizerViewProps {
   event: EventData;
@@ -106,6 +106,12 @@ export function OrganizerView({
   const [activityQrMap, setActivityQrMap] = useState<Record<string, string>>({});
   const activities = useMemo(() => getEventActivities(draft), [draft]);
   const [poolRefreshTick, setPoolRefreshTick] = useState(0);
+  const [qrMode, setQrMode] = useState<QrEncodingMode>('app-link');
+  const [appBaseUrl, setAppBaseUrl] = useState<string>(() =>
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}`.replace(/\/+$/, '')
+      : ''
+  );
 
   const activityPools = useMemo(() => {
     const map: Record<string, PoolState> = {};
@@ -137,11 +143,17 @@ export function OrganizerView({
 
   useEffect(() => {
     let cancelled = false;
+    const cleanBase = appBaseUrl.replace(/\/+$/, '');
     Promise.all(
       activities.map(async (act) => {
         if (!act.code.trim()) return [act.id, ''] as const;
+        const appLink = `${cleanBase}/#/engage?code=${encodeURIComponent(act.code.trim())}`;
+        const qrPayload =
+          qrMode === 'direct-form' && act.formUrl?.trim()
+            ? act.formUrl.trim()
+            : appLink;
         try {
-          const url = await QRCode.toDataURL(act.code.trim(), {
+          const url = await QRCode.toDataURL(qrPayload, {
             width: 280,
             margin: 2,
             color: { dark: '#1E1E1E', light: '#FFFFFF' },
@@ -159,7 +171,7 @@ export function OrganizerView({
     return () => {
       cancelled = true;
     };
-  }, [activities]);
+  }, [activities, qrMode, appBaseUrl]);
 
   const handleImportFile = (e: ChangeEvent<HTMLInputElement>) => {
     setImportError(null);
@@ -247,6 +259,33 @@ export function OrganizerView({
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  };
+
+  const handleLoadExampleActivities = async () => {
+    setImportError(null);
+    setImportSuccess(null);
+    try {
+      const res = await fetch('./data/activities.example.json', { cache: 'no-cache' });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const parsed = (await res.json()) as { activities?: Activity[] };
+      if (!Array.isArray(parsed.activities)) {
+        throw new Error('Invalid activities.example.json format');
+      }
+      applyDraft((d) => ({
+        ...d,
+        activities: parsed.activities,
+        raffles: undefined,
+      }));
+      setImportSuccess(
+        `Loaded ${parsed.activities.length} standardized example activities.`
+      );
+    } catch (err) {
+      setImportError(
+        err instanceof Error ? err.message : 'Failed to load activities.example.json'
+      );
+    }
   };
 
   const handleImportActivitiesJson = (e: ChangeEvent<HTMLInputElement>) => {
@@ -494,10 +533,15 @@ export function OrganizerView({
           activities={activities}
           activityQrMap={activityQrMap}
           activityPools={activityPools}
+          qrMode={qrMode}
+          appBaseUrl={appBaseUrl}
+          onChangeQrMode={setQrMode}
+          onChangeAppBaseUrl={setAppBaseUrl}
           applyDraft={applyDraft}
           onRefreshPools={() => setPoolRefreshTick((t) => t + 1)}
           onExportActivitiesJson={handleExportActivitiesJson}
           onImportActivitiesJson={handleImportActivitiesJson}
+          onLoadExampleActivities={handleLoadExampleActivities}
         />
       )}
 

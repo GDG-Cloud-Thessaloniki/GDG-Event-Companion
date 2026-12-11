@@ -13,15 +13,22 @@ import {
   savePoolState,
 } from '../../utils/spinnerPool';
 
+export type QrEncodingMode = 'app-link' | 'direct-form';
+
 interface ActivitiesTabProps {
   draft: EventData;
   activities: Activity[];
   activityQrMap: Record<string, string>;
   activityPools: Record<string, PoolState>;
+  qrMode: QrEncodingMode;
+  appBaseUrl: string;
+  onChangeQrMode: (mode: QrEncodingMode) => void;
+  onChangeAppBaseUrl: (url: string) => void;
   applyDraft: (updater: (prev: EventData) => EventData) => void;
   onRefreshPools: () => void;
   onExportActivitiesJson: () => void;
   onImportActivitiesJson: (e: ChangeEvent<HTMLInputElement>) => void;
+  onLoadExampleActivities: () => void;
 }
 
 export function ActivitiesTab({
@@ -29,10 +36,15 @@ export function ActivitiesTab({
   activities,
   activityQrMap,
   activityPools,
+  qrMode,
+  appBaseUrl,
+  onChangeQrMode,
+  onChangeAppBaseUrl,
   applyDraft,
   onRefreshPools,
   onExportActivitiesJson,
   onImportActivitiesJson,
+  onLoadExampleActivities,
 }: ActivitiesTabProps) {
   const handleAddActivity = () => {
     const idx = activities.length + 1;
@@ -65,6 +77,13 @@ export function ActivitiesTab({
           </p>
         </div>
         <div className="flex items-center gap-gutter-sm flex-wrap">
+          <button
+            type="button"
+            onClick={onLoadExampleActivities}
+            className="px-gutter-md py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-track-break dark:bg-dark-track-break text-light-on-track-break dark:text-dark-on-track-break font-label text-label-sm"
+          >
+            Load Example Activities
+          </button>
           <label className="cursor-pointer px-gutter-md py-gutter-sm rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm">
             Import Activities (.json)
             <input
@@ -97,6 +116,52 @@ export function ActivitiesTab({
             <span>Print QR Sheet</span>
           </button>
         </div>
+      </div>
+
+      {/* QR Mode & Base URL Controls (Hidden in Print) */}
+      <div className="rounded-xl border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-gutter-md flex flex-col gap-gutter-sm no-print">
+        <div className="flex items-center justify-between gap-gutter-sm flex-wrap">
+          <span className="font-label text-label-sm">QR Encoding Mode:</span>
+          <div className="flex items-center gap-gutter-xs flex-wrap">
+            <button
+              type="button"
+              onClick={() => onChangeQrMode('app-link')}
+              aria-pressed={qrMode === 'app-link'}
+              className={`px-gutter-md py-1 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline font-label text-label-sm ${
+                qrMode === 'app-link'
+                  ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                  : 'bg-light-surface-container dark:bg-dark-surface-container'
+              }`}
+            >
+              App Tracking Link (#/engage?code=...)
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeQrMode('direct-form')}
+              aria-pressed={qrMode === 'direct-form'}
+              className={`px-gutter-md py-1 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline font-label text-label-sm ${
+                qrMode === 'direct-form'
+                  ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                  : 'bg-light-surface-container dark:bg-dark-surface-container'
+              }`}
+            >
+              Direct Google Form URL (activity.formUrl)
+            </button>
+          </div>
+        </div>
+
+        {qrMode === 'app-link' && (
+          <label className="flex flex-col sm:flex-row sm:items-center gap-gutter-sm font-label text-label-sm">
+            <span className="shrink-0">App Base URL:</span>
+            <input
+              type="url"
+              value={appBaseUrl}
+              onChange={(e) => onChangeAppBaseUrl(e.target.value)}
+              placeholder="https://gdg-cloud-thessaloniki.github.io/GDG-Event-Companion"
+              className="flex-1 min-w-0 rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-1 font-mono text-mono-sm"
+            />
+          </label>
+        )}
       </div>
 
       {/* Printable Grid */}
