@@ -74,7 +74,7 @@ export function importCsvTextToPool(text: string): {
   participants: Participant[];
 } {
   const parsed = parseCsv(text);
-  const detected = detectNameAndEmailColumns(parsed.headers);
+  const detected = detectNameAndEmailColumns(parsed.headers, parsed.rows);
   const participants = buildPoolFromCsv(parsed, detected.nameIndex, detected.emailIndex);
   return {
     parsed,
