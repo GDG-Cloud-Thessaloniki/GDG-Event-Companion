@@ -58,66 +58,77 @@ interface HashRoute {
   sessionId: string | null;
   isOrganizer: boolean;
   spinnerActivityId: string | null;
+  engageCode: string | null;
 }
 
 function parseHashRoute(): HashRoute {
-  const hash = window.location.hash.replace(/^#/, '');
-  if (hash === '/organizer') {
+  const fullHash = window.location.hash.replace(/^#/, '');
+  const [pathPart, queryPart = ''] = fullHash.split('?');
+  const searchParams = new URLSearchParams(queryPart);
+
+  if (pathPart === '/organizer') {
     return {
       tab: 'schedule',
       sessionId: null,
       isOrganizer: true,
       spinnerActivityId: null,
+      engageCode: null,
     };
   }
-  if (hash.startsWith('/spinner/')) {
-    const id = decodeURIComponent(hash.slice('/spinner/'.length));
+  if (pathPart.startsWith('/spinner/')) {
+    const id = decodeURIComponent(pathPart.slice('/spinner/'.length));
     return {
       tab: 'schedule',
       sessionId: null,
       isOrganizer: false,
       spinnerActivityId: id || null,
+      engageCode: null,
     };
   }
-  if (hash.startsWith('/session/')) {
-    const id = decodeURIComponent(hash.slice('/session/'.length));
+  if (pathPart.startsWith('/session/')) {
+    const id = decodeURIComponent(pathPart.slice('/session/'.length));
     return {
       tab: 'schedule',
       sessionId: id || null,
       isOrganizer: false,
       spinnerActivityId: null,
+      engageCode: null,
     };
   }
-  if (hash === '/speakers') {
+  if (pathPart === '/speakers') {
     return {
       tab: 'speakers',
       sessionId: null,
       isOrganizer: false,
       spinnerActivityId: null,
+      engageCode: null,
     };
   }
-  if (hash === '/agenda') {
+  if (pathPart === '/agenda') {
     return {
       tab: 'agenda',
       sessionId: null,
       isOrganizer: false,
       spinnerActivityId: null,
+      engageCode: null,
     };
   }
-  if (hash === '/engage' || hash === '/raffle') {
+  if (pathPart === '/engage' || pathPart === '/raffle') {
     return {
       tab: 'engage',
       sessionId: null,
       isOrganizer: false,
       spinnerActivityId: null,
+      engageCode: searchParams.get('code')?.trim() || null,
     };
   }
-  if (hash === '/info') {
+  if (pathPart === '/info') {
     return {
       tab: 'info',
       sessionId: null,
       isOrganizer: false,
       spinnerActivityId: null,
+      engageCode: null,
     };
   }
   return {
@@ -125,6 +136,7 @@ function parseHashRoute(): HashRoute {
     sessionId: null,
     isOrganizer: false,
     spinnerActivityId: null,
+    engageCode: null,
   };
 }
 
@@ -171,7 +183,13 @@ export function App() {
     if (window.location.hash !== nextHash) {
       window.location.hash = nextHash;
     } else {
-      setRoute({ tab, sessionId: null, isOrganizer: false, spinnerActivityId: null });
+      setRoute({
+        tab,
+        sessionId: null,
+        isOrganizer: false,
+        spinnerActivityId: null,
+        engageCode: null,
+      });
     }
   }, []);
 
@@ -258,82 +276,99 @@ export function App() {
     }
   };
 
-  const handleRedeemCode = (
-    rawInput: string
-  ): { ok: boolean; message: string; entry?: ParticipationEntry } => {
-    if (!event) {
-      return { ok: false, message: 'Event data is still loading.' };
-    }
+  const handleRedeemCode = useCallback(
+    (
+      rawInput: string
+    ): { ok: boolean; message: string; entry?: ParticipationEntry } => {
+      if (!event) {
+        return { ok: false, message: 'Event data is still loading.' };
+      }
 
-    const trimmed = rawInput.trim();
-    if (!trimmed) {
-      return { ok: false, message: 'Please enter a valid activity code.' };
-    }
+      let trimmed = rawInput.trim();
+      if (!trimmed) {
+        return { ok: false, message: 'Please enter a valid activity code.' };
+      }
 
-    const activities = getEventActivities(event);
-    const normalizedCode = trimmed.toUpperCase();
-    const normalizedUrl = trimmed.replace(/\/+$/, '').toLowerCase();
+      // Extract ?code=... if a full app deep-link URL was scanned
+      const codeMatch = trimmed.match(/[?#&]code=([^&]+)/i);
+      if (codeMatch && codeMatch[1]) {
+        try {
+          trimmed = decodeURIComponent(codeMatch[1]).trim();
+        } catch {
+          trimmed = codeMatch[1].trim();
+        }
+      }
 
-    const matchedActivity = activities.find(
-      (act) =>
-        act.code.toUpperCase() === normalizedCode ||
-        (act.formUrl && act.formUrl.replace(/\/+$/, '').toLowerCase() === normalizedUrl)
-    );
+      const activities = getEventActivities(event);
+      const normalizedCode = trimmed.toUpperCase();
+      const normalizedUrl = trimmed.replace(/\/+$/, '').toLowerCase();
 
-    const isGenericValid = /^GDG-RAFFLE-[A-Z0-9-]+$/i.test(normalizedCode);
+      const matchedActivity = activities.find(
+        (act) =>
+          act.code.toUpperCase() === normalizedCode ||
+          (act.formUrl &&
+            act.formUrl.replace(/\/+$/, '').toLowerCase() === normalizedUrl)
+      );
 
-    if (!matchedActivity && !isGenericValid) {
-      return {
-        ok: false,
-        message: `Unrecognized code "${trimmed}". Check the QR code or enter a valid activity code.`,
+      const isGenericValid = /^GDG-RAFFLE-[A-Z0-9-]+$/i.test(normalizedCode);
+
+      if (!matchedActivity && !isGenericValid) {
+        return {
+          ok: false,
+          message: `Unrecognized code "${trimmed}". Check the QR code or enter a valid activity code.`,
+        };
+      }
+
+      const targetCode = matchedActivity
+        ? matchedActivity.code.toUpperCase()
+        : normalizedCode;
+      const existingEntry = participations.find(
+        (entry) =>
+          entry.code.toUpperCase() === targetCode ||
+          (matchedActivity && entry.activityId === matchedActivity.id)
+      );
+
+      if (existingEntry) {
+        return {
+          ok: false,
+          message: 'You have already registered this activity.',
+          entry: existingEntry,
+        };
+      }
+
+      const yearShort = event.eventYear.slice(-2) || '26';
+      const ticketNumber = Math.floor(1000 + Math.random() * 9000);
+      const timeLabel = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+
+      const newEntry: ParticipationEntry = {
+        id: `${Date.now()}-${ticketNumber}`,
+        ticketId: `#DF${yearShort}-${ticketNumber}`,
+        activityId: matchedActivity?.id ?? targetCode,
+        code: targetCode,
+        type: matchedActivity?.type ?? 'raffle',
+        title: matchedActivity?.title ?? `Community Check-In (${targetCode})`,
+        sponsor: matchedActivity?.sponsor ?? event.chapterName,
+        prize: matchedActivity?.prize ?? 'DevFest Swag & Prize Draw',
+        formUrl: matchedActivity?.formUrl,
+        scannedAt: `Today • ${timeLabel}`,
+        status: matchedActivity?.status ?? 'active',
       };
-    }
 
-    const targetCode = matchedActivity ? matchedActivity.code.toUpperCase() : normalizedCode;
-    const alreadyRegistered = participations.some(
-      (entry) =>
-        entry.code.toUpperCase() === targetCode ||
-        (matchedActivity && entry.activityId === matchedActivity.id)
-    );
+      const nextEntries = [newEntry, ...participations];
+      setParticipations(nextEntries);
+      writeStorage(getNamespacedKey(event.eventId, 'participations'), nextEntries);
 
-    if (alreadyRegistered) {
       return {
-        ok: false,
-        message: 'You have already registered this activity.',
+        ok: true,
+        message: `Ticket ${newEntry.ticketId} recorded for ${newEntry.title}!`,
+        entry: newEntry,
       };
-    }
-
-    const yearShort = event.eventYear.slice(-2) || '26';
-    const ticketNumber = Math.floor(1000 + Math.random() * 9000);
-    const timeLabel = new Date().toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-
-    const newEntry: ParticipationEntry = {
-      id: `${Date.now()}-${ticketNumber}`,
-      ticketId: `#DF${yearShort}-${ticketNumber}`,
-      activityId: matchedActivity?.id ?? targetCode,
-      code: targetCode,
-      type: matchedActivity?.type ?? 'raffle',
-      title: matchedActivity?.title ?? `Community Check-In (${targetCode})`,
-      sponsor: matchedActivity?.sponsor ?? event.chapterName,
-      prize: matchedActivity?.prize ?? 'DevFest Swag & Prize Draw',
-      formUrl: matchedActivity?.formUrl,
-      scannedAt: `Today • ${timeLabel}`,
-      status: matchedActivity?.status ?? 'active',
-    };
-
-    const nextEntries = [newEntry, ...participations];
-    setParticipations(nextEntries);
-    writeStorage(getNamespacedKey(event.eventId, 'participations'), nextEntries);
-
-    return {
-      ok: true,
-      message: `Ticket ${newEntry.ticketId} recorded for ${newEntry.title}!`,
-      entry: newEntry,
-    };
-  };
+    },
+    [event, participations]
+  );
 
   if (loading && !event) {
     return (
@@ -501,6 +536,10 @@ export function App() {
               <EngageView
                 event={event}
                 entries={participations}
+                initialCode={route.engageCode}
+                onConsumeInitialCode={() => {
+                  window.history.replaceState(null, '', '#/engage');
+                }}
                 onRedeemCode={handleRedeemCode}
               />
             )}

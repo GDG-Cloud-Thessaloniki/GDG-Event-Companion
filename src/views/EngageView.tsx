@@ -5,6 +5,8 @@ import { EventData, getEventActivities, ParticipationEntry } from '../types/even
 interface EngageViewProps {
   event: EventData;
   entries: ParticipationEntry[];
+  initialCode?: string | null;
+  onConsumeInitialCode?: () => void;
   onRedeemCode: (
     rawCode: string
   ) => { ok: boolean; message: string; entry?: ParticipationEntry };
@@ -12,7 +14,13 @@ interface EngageViewProps {
 
 const SCANNER_ELEMENT_ID = 'gdg-engage-qr-reader';
 
-export function EngageView({ event, entries, onRedeemCode }: EngageViewProps) {
+export function EngageView({
+  event,
+  entries,
+  initialCode,
+  onConsumeInitialCode,
+  onRedeemCode,
+}: EngageViewProps) {
   const [manualCode, setManualCode] = useState('');
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
   const [confirmedEntry, setConfirmedEntry] = useState<ParticipationEntry | null>(null);
@@ -20,6 +28,7 @@ export function EngageView({ event, entries, onRedeemCode }: EngageViewProps) {
   const [cameraError, setCameraError] = useState<string | null>(null);
 
   const scannerRef = useRef<Html5Qrcode | null>(null);
+  const processedDeepLinkRef = useRef<string | null>(null);
   const activities = useMemo(() => getEventActivities(event), [event]);
 
   const stopCamera = useCallback(async () => {
@@ -44,11 +53,32 @@ export function EngageView({ event, entries, onRedeemCode }: EngageViewProps) {
     };
   }, [stopCamera]);
 
+  const openFormWithFallback = useCallback((entry: ParticipationEntry) => {
+    setConfirmedEntry(entry);
+    if (entry.formUrl) {
+      window.open(entry.formUrl, '_blank', 'noopener,noreferrer');
+    }
+  }, []);
+
+  // Auto-process deep-link #/engage?code=...
+  useEffect(() => {
+    if (!initialCode) return;
+    if (processedDeepLinkRef.current === initialCode) return;
+    processedDeepLinkRef.current = initialCode;
+
+    const res = onRedeemCode(initialCode);
+    setFeedback({ ok: res.ok, message: res.message });
+    if (res.entry) {
+      openFormWithFallback(res.entry);
+    }
+    onConsumeInitialCode?.();
+  }, [initialCode, onConsumeInitialCode, onRedeemCode, openFormWithFallback]);
+
   const handleScanSuccess = (decodedText: string) => {
     const res = onRedeemCode(decodedText);
     setFeedback({ ok: res.ok, message: res.message });
-    if (res.ok && res.entry) {
-      setConfirmedEntry(res.entry);
+    if (res.entry) {
+      openFormWithFallback(res.entry);
       void stopCamera();
     }
   };
@@ -85,9 +115,9 @@ export function EngageView({ event, entries, onRedeemCode }: EngageViewProps) {
     setFeedback({ ok: res.ok, message: res.message });
     if (res.ok) {
       setManualCode('');
-      if (res.entry) {
-        setConfirmedEntry(res.entry);
-      }
+    }
+    if (res.entry) {
+      openFormWithFallback(res.entry);
     }
   };
 
@@ -255,7 +285,7 @@ export function EngageView({ event, entries, onRedeemCode }: EngageViewProps) {
               rel="noopener noreferrer"
               className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full border-[1.5px] border-light-outline dark:border-dark-outline bg-google-blue text-white font-label text-label-lg shadow-[2px_2px_0px_#1E1E1E] dark:shadow-none hover:opacity-95"
             >
-              <span>Open Form to Complete Entry</span>
+              <span>Open Google Form</span>
               <span className="material-symbols-outlined text-[18px]">open_in_new</span>
             </a>
           )}
