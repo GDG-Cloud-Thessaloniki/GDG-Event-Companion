@@ -65,44 +65,39 @@ export function parseCsv(text: string): ParsedCsv {
   };
 }
 
-export function detectNameAndEmailColumns(headers: string[]): {
+export function detectNameAndEmailColumns(
+  headers: string[],
+  rows: string[][] = []
+): {
   nameIndex: number;
   emailIndex: number;
 } {
-  let nameIndex = -1;
+  // Column 0 is treated as Form Timestamp; default Name to column 1 (2nd column)
+  const nameIndex = headers.length > 1 ? 1 : 0;
+
+  // Scan remaining columns (excluding timestamp col 0 and nameIndex) for '@' email values
   let emailIndex = -1;
+  const sampleRows = rows.slice(0, 25);
 
-  headers.forEach((header, idx) => {
-    const h = header.trim().toLowerCase();
-    if (
-      emailIndex === -1 &&
-      (h === 'email' ||
-        h === 'email address' ||
-        h === 'e-mail' ||
-        h.includes('email') ||
-        h.includes('διεύθυνση email'))
-    ) {
-      emailIndex = idx;
-      return;
+  for (let col = 1; col < headers.length; col++) {
+    if (col === nameIndex) continue;
+    const hasAtSign = sampleRows.some((row) => (row[col] ?? '').includes('@'));
+    if (hasAtSign) {
+      emailIndex = col;
+      break;
     }
-    if (
-      nameIndex === -1 &&
-      (h === 'full name' ||
-        h === 'name' ||
-        h === 'ονοματεπώνυμο' ||
-        h === 'όνομα' ||
-        h.includes('full name') ||
-        h.includes('ονοματεπώνυμο') ||
-        h.includes('name'))
-    ) {
-      nameIndex = idx;
-    }
-  });
+  }
 
-  return {
-    nameIndex: nameIndex === -1 ? 0 : nameIndex,
-    emailIndex: emailIndex === -1 ? Math.min(1, headers.length - 1) : emailIndex,
-  };
+  // Fallback to column 2 (3rd column) if present, else column 1
+  if (emailIndex === -1) {
+    if (headers.length > 2) {
+      emailIndex = 2;
+    } else {
+      emailIndex = headers.length > 1 ? 1 : 0;
+    }
+  }
+
+  return { nameIndex, emailIndex };
 }
 
 export function maskEmail(email: string): string {

@@ -61,7 +61,7 @@ export function StageSpinner({ eventId, activities }: StageSpinnerProps) {
         setCsvNotice('CSV file appears empty or invalid.');
         return;
       }
-      const detected = detectNameAndEmailColumns(parsed.headers);
+      const detected = detectNameAndEmailColumns(parsed.headers, parsed.rows);
       setPendingCsv(parsed);
       setNameCol(detected.nameIndex);
       setEmailCol(detected.emailIndex);
